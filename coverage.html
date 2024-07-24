@@ -71,11 +71,11 @@
 				
 				<option value="file7">github.com/JoshPattman/goevo/m_hillclimber.go (88.9%)</option>
 				
-				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (83.7%)</option>
+				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (84.6%)</option>
 				
 				<option value="file9">github.com/JoshPattman/goevo/m_simplepop.go (100.0%)</option>
 				
-				<option value="file10">github.com/JoshPattman/goevo/m_speciatedpop.go (90.8%)</option>
+				<option value="file10">github.com/JoshPattman/goevo/m_speciatedpop.go (84.6%)</option>
 				
 				<option value="file11">github.com/JoshPattman/goevo/m_tournament.go (76.9%)</option>
 				
@@ -911,7 +911,7 @@ func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activati
         }
         <span class="cov8" title="1">if no &lt; startPosition </span><span class="cov8" title="1">{
                 no = startPosition
-        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov8" title="1">{
                 no = endPosition
         }</span>
 
@@ -972,7 +972,7 @@ func (g *NeatGenotype) AddRandomSynapse(counter *Counter, weightStd float64, rec
 // MutateRandomSynapse will change the weight of a random synapse by a random amount from a normal distribution with the given standard deviation.
 // It will return false if there are no synapses to mutate.
 func (g *NeatGenotype) MutateRandomSynapse(std float64) bool <span class="cov8" title="1">{
-        if len(g.weights) == 0 </span><span class="cov0" title="0">{
+        if len(g.weights) == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
 
@@ -985,7 +985,7 @@ func (g *NeatGenotype) MutateRandomSynapse(std float64) bool <span class="cov8" 
 // RemoveRandomSynapse will remove a random synapse from the genotype.
 // It will return false if there are no synapses to remove.
 func (g *NeatGenotype) RemoveRandomSynapse() bool <span class="cov8" title="1">{
-        if len(g.weights) == 0 </span><span class="cov0" title="0">{
+        if len(g.weights) == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov8" title="1">sid := randomMapKey(g.weights)
@@ -1518,12 +1518,12 @@ func (p *SpeciatedPopulation[T]) NextGeneration() Population[T] <span class="cov
         toReproduce := make([]speciesToReproduce, 0, numSpecies)
         deleteWorst := rand.Float64() &lt; p.RemoveWorstSpeciesChance
         for id := range p.Species </span><span class="cov8" title="1">{
-                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov8" title="1">{
+                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov8" title="1">toReproduce = append(toReproduce, speciesToReproduce{id, id})</span>
         }
-        <span class="cov8" title="1">if deleteWorst </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if deleteWorst </span><span class="cov0" title="0">{
                 // pick and index of the species we already know are going to reproduce
                 fromIndex := rand.Intn(len(toReproduce))
                 // give that species a new id in the next generation
