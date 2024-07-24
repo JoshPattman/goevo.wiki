@@ -1,0 +1,1901 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>goevo: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/JoshPattman/goevo/activation.go (94.5%)</option>
+				
+				<option value="file1">github.com/JoshPattman/goevo/agent.go (100.0%)</option>
+				
+				<option value="file2">github.com/JoshPattman/goevo/counter.go (100.0%)</option>
+				
+				<option value="file3">github.com/JoshPattman/goevo/i_clone.go (100.0%)</option>
+				
+				<option value="file4">github.com/JoshPattman/goevo/i_selection.go (50.0%)</option>
+				
+				<option value="file5">github.com/JoshPattman/goevo/m_array.go (91.8%)</option>
+				
+				<option value="file6">github.com/JoshPattman/goevo/m_elite.go (90.0%)</option>
+				
+				<option value="file7">github.com/JoshPattman/goevo/m_hillclimber.go (88.9%)</option>
+				
+				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (83.7%)</option>
+				
+				<option value="file9">github.com/JoshPattman/goevo/m_simplepop.go (100.0%)</option>
+				
+				<option value="file10">github.com/JoshPattman/goevo/m_speciatedpop.go (84.6%)</option>
+				
+				<option value="file11">github.com/JoshPattman/goevo/m_tournament.go (76.9%)</option>
+				
+				<option value="file12">github.com/JoshPattman/goevo/m_twophase.go (85.7%)</option>
+				
+				<option value="file13">github.com/JoshPattman/goevo/testing_helpers.go (88.1%)</option>
+				
+				<option value="file14">github.com/JoshPattman/goevo/util.go (93.8%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package goevo
+
+import (
+        "encoding/json"
+        "fmt"
+        "math"
+        "strings"
+)
+
+// Activation is an enum representing the different activation functions that can be used in a neural network.
+type Activation int
+
+const (
+        Relu Activation = iota
+        Linear
+        Sigmoid
+        Tanh
+        Sin
+        Cos
+        Binary
+        Relum
+        Reln
+        Sawtooth
+        Abs
+)
+
+// AllActivations is a list of all possible activations.
+var AllActivations = []Activation{Relu, Linear, Sigmoid, Tanh, Sin, Cos, Binary, Reln, Relum, Sawtooth, Abs}
+
+// String returns the string representation of the activation.
+func (a Activation) String() string <span class="cov8" title="1">{
+        switch a </span>{
+        case Relu:<span class="cov8" title="1">
+                return "relu"</span>
+        case Linear:<span class="cov8" title="1">
+                return "linear"</span>
+        case Sigmoid:<span class="cov8" title="1">
+                return "sigmoid"</span>
+        case Tanh:<span class="cov8" title="1">
+                return "tanh"</span>
+        case Sin:<span class="cov8" title="1">
+                return "sin"</span>
+        case Cos:<span class="cov8" title="1">
+                return "cos"</span>
+        case Binary:<span class="cov8" title="1">
+                return "binary"</span>
+        case Reln:<span class="cov8" title="1">
+                return "reln"</span>
+        case Relum:<span class="cov8" title="1">
+                return "relum"</span>
+        case Sawtooth:<span class="cov8" title="1">
+                return "sawtooth"</span>
+        case Abs:<span class="cov8" title="1">
+                return "abs"</span>
+        }
+        <span class="cov0" title="0">panic("unknown activation")</span>
+}
+
+// Activate applies the activation function to the given value.
+func Activate(x float64, a Activation) float64 <span class="cov8" title="1">{
+        switch a </span>{
+        case Relu:<span class="cov8" title="1">
+                if x &lt; 0 </span><span class="cov8" title="1">{
+                        return 0
+                }</span>
+                <span class="cov8" title="1">return x</span>
+        case Linear:<span class="cov8" title="1">
+                return x</span>
+        case Sigmoid:<span class="cov8" title="1">
+                return 1 / (1 + math.Exp(-x))</span>
+        case Tanh:<span class="cov8" title="1">
+                return math.Tanh(x)</span>
+        case Sin:<span class="cov8" title="1">
+                return math.Sin(x)</span>
+        case Cos:<span class="cov8" title="1">
+                return math.Cos(x)</span>
+        case Binary:<span class="cov8" title="1">
+                if x &gt; 0 </span><span class="cov8" title="1">{
+                        return 1
+                }</span> else<span class="cov8" title="1"> {
+                        return 0
+                }</span>
+        case Relum:<span class="cov8" title="1">
+                if x &lt; 0 </span><span class="cov8" title="1">{
+                        return 0
+                }</span> else<span class="cov8" title="1"> if x &gt; 1 </span><span class="cov8" title="1">{
+                        return 1
+                }</span>
+                <span class="cov8" title="1">return x</span>
+        case Reln:<span class="cov8" title="1">
+                if x &lt; 0 </span><span class="cov8" title="1">{
+                        return 0
+                }</span>
+                <span class="cov8" title="1">return math.Log(x + 1)</span>
+        case Sawtooth:<span class="cov8" title="1">
+                xr := math.Round(x)
+                if xr &gt; x </span><span class="cov8" title="1">{
+                        xr--
+                }</span>
+                <span class="cov8" title="1">return x - xr</span>
+        case Abs:<span class="cov8" title="1">
+                return math.Abs(x)</span>
+        }
+        <span class="cov0" title="0">panic("unknown activation")</span>
+}
+
+// Implementations
+var _ json.Marshaler = Relu
+var dummy = Relu
+var _ json.Unmarshaler = &amp;dummy
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (a *Activation) UnmarshalJSON(bs []byte) error <span class="cov8" title="1">{
+        s := strings.TrimPrefix(strings.TrimSuffix(string(bs), "\""), "\"")
+        switch s </span>{
+        case Relu.String():<span class="cov8" title="1">
+                *a = Relu</span>
+        case Linear.String():<span class="cov8" title="1">
+                *a = Linear</span>
+        case Sigmoid.String():<span class="cov8" title="1">
+                *a = Sigmoid</span>
+        case Tanh.String():<span class="cov8" title="1">
+                *a = Tanh</span>
+        case Sin.String():<span class="cov8" title="1">
+                *a = Sin</span>
+        case Cos.String():<span class="cov8" title="1">
+                *a = Cos</span>
+        case Binary.String():<span class="cov8" title="1">
+                *a = Binary</span>
+        case Reln.String():<span class="cov8" title="1">
+                *a = Reln</span>
+        case Relum.String():<span class="cov8" title="1">
+                *a = Relum</span>
+        case Sawtooth.String():<span class="cov8" title="1">
+                *a = Sawtooth</span>
+        case Abs.String():<span class="cov8" title="1">
+                *a = Abs</span>
+        default:<span class="cov0" title="0">
+                return fmt.Errorf("invalid activation: '%s'", s)</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// MarshalJSON implements [json.Marshaler].
+func (a Activation) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+        return []byte("\"" + a.String() + "\""), nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package goevo
+
+// Agent is a container for a genotype and its fitness.
+// The genotype can be of any type.
+type Agent[T any] struct {
+        Genotype T
+        Fitness  float64
+}
+
+// NewAgent creates a new agent with the given genotype.
+func NewAgent[T any](gt T) *Agent[T] <span class="cov8" title="1">{
+        return &amp;Agent[T]{Genotype: gt}
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package goevo
+
+import (
+        "sync/atomic"
+)
+
+// Counter is a simple counter that can be used to generate unique IDs.
+type Counter struct {
+        n int64
+}
+
+// NewCounter creates a new counter, starting at 0.
+func NewCounter() *Counter <span class="cov8" title="1">{
+        return &amp;Counter{0}
+}</span>
+
+// Next returns the next value of the counter
+func (c *Counter) Next() int <span class="cov8" title="1">{
+        return int(atomic.AddInt64(&amp;c.n, 1))
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package goevo
+
+// Cloneable is an interface that must be implemented by any object that wants to be cloned.
+// The clone method must return a new object that is a deep copy of the original object.
+// This new method is typed as any. To clone while including the type, use [Clone], which is generic so will perform the cast.
+type Cloneable interface {
+        Clone() any
+}
+
+// Clone clones an object that implements the [Cloneable] interface.
+// It also casts the child object to the type of the parent object.
+func Clone[T Cloneable](obj T) T <span class="cov8" title="1">{
+        return obj.Clone().(T)
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package goevo
+
+// Selection is a strategy for selecting an [Agent] from a slice.
+// It acts on agents of type T.
+type Selection[T any] interface {
+        // SetAgents caches the [Agent]s which this selection will use until it is called again.
+        // This is called once per generation. You may wish to perform slow operations here such as sorting by fitness.
+        SetAgents(agents []*Agent[T])
+        // Select returns an [Agent] selected from the cached pool set by [SelectionStrategy.SetAgents].
+        Select() *Agent[T]
+}
+
+// SelectN selects n [Agent]s from the given selection strategy, returning them in a slice.
+func SelectN[T any](selection Selection[T], n int) []*Agent[T] <span class="cov0" title="0">{
+        agents := make([]*Agent[T], n)
+        for i := range agents </span><span class="cov0" title="0">{
+                agents[i] = selection.Select()
+        }</span>
+        <span class="cov0" title="0">return agents</span>
+}
+
+// SelectNGenotypes selects n genotypes from the given selection strategy, returning them in a slice.
+func SelectNGenotypes[T any](selection Selection[T], n int) []T <span class="cov8" title="1">{
+        gts := make([]T, n)
+        for i := range gts </span><span class="cov8" title="1">{
+                gts[i] = selection.Select().Genotype
+        }</span>
+        <span class="cov8" title="1">return gts</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package goevo
+
+import (
+        "sort"
+
+        "math/rand/v2"
+)
+
+var _ Cloneable = ArrayGenotype[int]{}
+
+// ArrayGenotype is a genotype that is a slice of values.
+type ArrayGenotype[T any] struct {
+        Values []T
+}
+
+// NewFloatArrayGenotype creates a new genotype with the given size,
+// where each value is a random float (of type T) with a normal distribution with the given standard deviation.
+func NewFloatArrayGenotype[T floatType](size int, std T) *ArrayGenotype[T] <span class="cov8" title="1">{
+        gt := make([]T, size)
+        for i := range gt </span><span class="cov8" title="1">{
+                gt[i] = T(rand.NormFloat64()) * std
+        }</span>
+        <span class="cov8" title="1">return &amp;ArrayGenotype[T]{Values: gt}</span>
+}
+
+// NewRuneArrayGenotype creates a new genotype with the given size,
+// where each value is a random rune from the given runeset.
+func NewRuneArrayGenotype(size int, runeset []rune) *ArrayGenotype[rune] <span class="cov8" title="1">{
+        gt := make([]rune, size)
+        for i := range gt </span><span class="cov8" title="1">{
+                gt[i] = runeset[rand.N(len(runeset))]
+        }</span>
+        <span class="cov8" title="1">return &amp;ArrayGenotype[rune]{Values: gt}</span>
+}
+
+// NewBoolArrayGenotype creates a new genotype with the given size,
+// where each value is a random boolean.
+func NewBoolArrayGenotype(size int) *ArrayGenotype[bool] <span class="cov8" title="1">{
+        gt := make([]bool, size)
+        for i := range gt </span><span class="cov8" title="1">{
+                gt[i] = rand.Float64() &lt; 0.5
+        }</span>
+        <span class="cov8" title="1">return &amp;ArrayGenotype[bool]{Values: gt}</span>
+}
+
+// Clone returns a new genotype that is a copy of this genotype.
+func (g ArrayGenotype[T]) Clone() any <span class="cov8" title="1">{
+        clone := make([]T, len(g.Values))
+        copy(clone, g.Values)
+        return &amp;ArrayGenotype[T]{Values: clone}
+}</span>
+
+var _ Crossover[*ArrayGenotype[int]] = &amp;ArrayCrossoverUniform[int]{}
+
+// ArrayCrossoverUniform is a crossover strategy that selects each gene from one of the parents with equal probability.
+// The location of a gene has no effect on the probability of it being selected from either parent.
+// It requires two parents.
+type ArrayCrossoverUniform[T any] struct{}
+
+// Crossover implements CrossoverStrategy.
+func (p *ArrayCrossoverUniform[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenotype[T] <span class="cov8" title="1">{
+        if len(gs) != 2 </span><span class="cov0" title="0">{
+                panic("PointCrossoverStrategy requires exactly 2 parents")</span>
+        }
+        <span class="cov8" title="1">pa, pb := gs[0], gs[1]
+        if len(pa.Values) != len(pb.Values) </span><span class="cov0" title="0">{
+                panic("genotypes must have the same length for PointCrossoverStrategy")</span>
+        }
+        <span class="cov8" title="1">child := make([]T, len(pa.Values))
+        for i := range child </span><span class="cov8" title="1">{
+                if rand.Float64() &lt; 0.5 </span><span class="cov8" title="1">{
+                        child[i] = pa.Values[i]
+                }</span> else<span class="cov8" title="1"> {
+                        child[i] = pb.Values[i]
+                }</span>
+        }
+        <span class="cov8" title="1">return &amp;ArrayGenotype[T]{Values: child}</span>
+}
+
+// NumParents implements CrossoverStrategy.
+func (p *ArrayCrossoverUniform[T]) NumParents() int <span class="cov8" title="1">{
+        return 2
+}</span>
+
+var _ Crossover[*ArrayGenotype[bool]] = &amp;ArrayCrossoverAsexual[bool]{}
+
+// ArrayCrossoverAsexual is a crossover strategy that clones the parent.
+// It only requires one parent.
+type ArrayCrossoverAsexual[T any] struct{}
+
+// Crossover implements CrossoverStrategy.
+func (p *ArrayCrossoverAsexual[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenotype[T] <span class="cov8" title="1">{
+        if len(gs) != 1 </span><span class="cov0" title="0">{
+                panic("AsexualCrossoverStrategy requires exactly 1 parent")</span>
+        }
+        <span class="cov8" title="1">return Clone(gs[0])</span>
+}
+
+// NumParents implements CrossoverStrategy.
+func (p *ArrayCrossoverAsexual[T]) NumParents() int <span class="cov8" title="1">{
+        return 1
+}</span>
+
+var _ Crossover[*ArrayGenotype[int]] = &amp;ArrayCrossoverKPoint[int]{}
+
+// ArrayCrossoverKPoint is a crossover strategy that selects K locations in the genome to switch parents.
+// It requires two parents.
+type ArrayCrossoverKPoint[T any] struct {
+        K int
+}
+
+func (p *ArrayCrossoverKPoint[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenotype[T] <span class="cov8" title="1">{
+        if len(gs) != 2 </span><span class="cov0" title="0">{
+                panic("KPointCrossoverStrategy requires exactly 2 parents")</span>
+        }
+        <span class="cov8" title="1">pa, pb := gs[0], gs[1]
+        if len(pa.Values) != len(pb.Values) </span><span class="cov0" title="0">{
+                panic("genotypes must have the same length for KPointCrossoverStrategy")</span>
+        }
+        <span class="cov8" title="1">crossoverPoints := make([]int, p.K)
+        for i := 0; i &lt; p.K; i++ </span><span class="cov8" title="1">{
+                crossoverPoints[i] = rand.N(len(pa.Values))
+        }</span>
+        <span class="cov8" title="1">sort.Ints(crossoverPoints)
+        child := make([]T, len(pa.Values))
+        fromParentA := rand.Float64() &lt; 0.5
+        currentCrossoverPoint := 0
+        for i := range child </span><span class="cov8" title="1">{
+                if currentCrossoverPoint &lt; len(crossoverPoints) &amp;&amp; crossoverPoints[currentCrossoverPoint] == i </span><span class="cov8" title="1">{
+                        fromParentA = !fromParentA
+                        currentCrossoverPoint++
+                }</span>
+                <span class="cov8" title="1">if fromParentA </span><span class="cov8" title="1">{
+                        child[i] = pa.Values[i]
+                }</span> else<span class="cov8" title="1"> {
+                        child[i] = pb.Values[i]
+                }</span>
+        }
+        <span class="cov8" title="1">return &amp;ArrayGenotype[T]{Values: child}</span>
+}
+
+func (p *ArrayCrossoverKPoint[T]) NumParents() int <span class="cov8" title="1">{
+        return 2
+}</span>
+
+var _ Mutation[*ArrayGenotype[bool]] = &amp;ArrayMutationRandomBool{}
+
+type ArrayMutationRandomBool struct {
+        // The probability of mutating each locus
+        MutateProbability float64
+}
+
+func (s *ArrayMutationRandomBool) Mutate(gt *ArrayGenotype[bool]) <span class="cov8" title="1">{
+        for i := range gt.Values </span><span class="cov8" title="1">{
+                if rand.Float64() &lt; s.MutateProbability </span><span class="cov8" title="1">{
+                        gt.Values[i] = !gt.Values[i]
+                }</span>
+        }
+}
+
+var _ Mutation[*ArrayGenotype[float64]] = &amp;ArrayMutationStd[float64]{}
+
+type ArrayMutationStd[T floatType] struct {
+        // The probability of mutating each locus
+        MutateProbability T
+        // The standard deviation for the mutation
+        MutateStd T
+}
+
+func (s *ArrayMutationStd[T]) Mutate(gt *ArrayGenotype[T]) <span class="cov8" title="1">{
+        for i := range gt.Values </span><span class="cov8" title="1">{
+                if T(rand.Float64()) &lt; s.MutateProbability </span><span class="cov8" title="1">{
+                        gt.Values[i] += T(rand.NormFloat64()) * s.MutateStd
+                }</span>
+        }
+}
+
+var _ Mutation[*ArrayGenotype[rune]] = &amp;ArrayMutationRandomRune{}
+
+type ArrayMutationRandomRune struct {
+        // The probability of mutating each locus
+        MutateProbability float64
+        // The standard deviation for the mutation
+        Runeset []rune
+}
+
+func (s *ArrayMutationRandomRune) Mutate(gt *ArrayGenotype[rune]) <span class="cov8" title="1">{
+        for i := range gt.Values </span><span class="cov8" title="1">{
+                if rand.Float64() &lt; s.MutateProbability </span><span class="cov8" title="1">{
+                        gt.Values[i] = s.Runeset[rand.N(len(s.Runeset))]
+                }</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package goevo
+
+import "math"
+
+// Ensure that Selection implements Selection.
+var _ Selection[int] = &amp;EliteSelection[int]{}
+
+type EliteSelection[T any] struct {
+        lastBest *Agent[T]
+}
+
+func (s *EliteSelection[T]) SetAgents(agents []*Agent[T]) <span class="cov8" title="1">{
+        bestFitness := math.Inf(-1)
+        var bestAgent *Agent[T]
+        for _, agent := range agents </span><span class="cov8" title="1">{
+                if agent.Fitness &gt; bestFitness </span><span class="cov8" title="1">{
+                        bestFitness = agent.Fitness
+                        bestAgent = agent
+                }</span>
+        }
+        <span class="cov8" title="1">s.lastBest = bestAgent</span>
+}
+
+func (s *EliteSelection[T]) Select() *Agent[T] <span class="cov8" title="1">{
+        if s.lastBest == nil </span><span class="cov0" title="0">{
+                panic("must call SetAgents before selecting (also ensure at least one agent has fitness greater than -inf)")</span>
+        }
+        <span class="cov8" title="1">return s.lastBest</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package goevo
+
+var _ Population[int] = &amp;HillClimberPopulation[int]{}
+
+type HillClimberPopulation[T any] struct {
+        A            *Agent[T]
+        B            *Agent[T]
+        Selection    Selection[T]
+        Reproduction Reproduction[T]
+}
+
+func NewHillClimberPopulation[T any](initialA, initialB T, selection Selection[T], reproduction Reproduction[T]) *HillClimberPopulation[T] <span class="cov8" title="1">{
+        return &amp;HillClimberPopulation[T]{
+                A:            NewAgent(initialA),
+                B:            NewAgent(initialB),
+                Selection:    selection,
+                Reproduction: reproduction,
+        }
+}</span>
+
+func (p *HillClimberPopulation[T]) NextGeneration() Population[T] <span class="cov8" title="1">{
+        if p.Reproduction.NumParents() != 1 </span><span class="cov0" title="0">{
+                panic("Hillclimber only supports reproduction with 1 parent")</span>
+        }
+        <span class="cov8" title="1">p.Selection.SetAgents(p.All())
+        parent := p.Selection.Select()
+        a := NewAgent(parent.Genotype)
+        b := NewAgent(p.Reproduction.Reproduce([]T{parent.Genotype}))
+        return &amp;HillClimberPopulation[T]{A: a, B: b, Selection: p.Selection, Reproduction: p.Reproduction}</span>
+}
+
+func (p *HillClimberPopulation[T]) All() []*Agent[T] <span class="cov8" title="1">{
+        return []*Agent[T]{p.A, p.B}
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package goevo
+
+import (
+        "encoding/json"
+        "fmt"
+        "image"
+        "maps"
+        "math"
+        "math/rand"
+        "slices"
+
+        "github.com/goccy/go-graphviz"
+)
+
+var _ Cloneable = &amp;NeatGenotype{}
+var _ Buildable = &amp;NeatGenotype{}
+
+// NeatNeuronID is the unique identifier for a neuron in a NEATGenotype
+type NeatNeuronID int
+
+// NeatSynapseID is the unique identifier for a synapse in a NEATGenotype
+type NeatSynapseID int
+
+// NeatSynapseEP is the endpoints of a synapse in a NEATGenotype
+type NeatSynapseEP struct {
+        From NeatNeuronID
+        To   NeatNeuronID
+}
+
+// NeatGenotype is a genotype for a neural network using the NEAT algorithm.
+// It is conceptually similar to the DNA of an organism: it encodes how to build a neural network, but is not the neural network itself.
+// This means if you want to actually run the neural network, you need to use the [NeatGenotype.Build] method to create a [NeatPhenotype].
+type NeatGenotype struct {
+        maxSynapseValue       float64
+        numInputs             int
+        numOutputs            int
+        neuronOrder           []NeatNeuronID
+        inverseNeuronOrder    map[NeatNeuronID]int
+        activations           map[NeatNeuronID]Activation
+        weights               map[NeatSynapseID]float64
+        synapseEndpointLookup map[NeatSynapseID]NeatSynapseEP
+        endpointSynapseLookup map[NeatSynapseEP]NeatSynapseID
+        forwardSynapses       []NeatSynapseID // With these three we just track which synapses are of what type
+        backwardSynapses      []NeatSynapseID // A synapse can NEVER change type
+        selfSynapses          []NeatSynapseID
+}
+
+// NewNeatGenotype creates a new NEATGenotype with the given number of inputs and outputs, and the given output activation function.
+// All output neurons will have the same activation function, and all input neurons will have the linear activation function.
+// The genotype will have no synapses.
+func NewNeatGenotype(counter *Counter, inputs, outputs int, outputActivation Activation) *NeatGenotype <span class="cov8" title="1">{
+        if inputs &lt;= 0 || outputs &lt;= 0 </span><span class="cov0" title="0">{
+                panic("must have at least one input and one output")</span>
+        }
+        <span class="cov8" title="1">neuronOrder := make([]NeatNeuronID, 0)
+        inverseNeuronOrder := make(map[NeatNeuronID]int)
+        activations := make(map[NeatNeuronID]Activation)
+        weights := make(map[NeatSynapseID]float64)
+        synapseEndpointLookup := make(map[NeatSynapseID]NeatSynapseEP)
+        endpointSynapseLookup := make(map[NeatSynapseEP]NeatSynapseID)
+        forwardSyanpses := make([]NeatSynapseID, 0)
+        backwardSyanpses := make([]NeatSynapseID, 0)
+        selfSyanpses := make([]NeatSynapseID, 0)
+
+        for i := 0; i &lt; inputs; i++ </span><span class="cov8" title="1">{
+                id := NeatNeuronID(counter.Next())
+                neuronOrder = append(neuronOrder, id)
+                inverseNeuronOrder[id] = len(neuronOrder) - 1
+                activations[id] = Linear
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; outputs; i++ </span><span class="cov8" title="1">{
+                id := NeatNeuronID(counter.Next())
+                neuronOrder = append(neuronOrder, id)
+                inverseNeuronOrder[id] = len(neuronOrder) - 1
+                activations[id] = outputActivation
+        }</span>
+
+        <span class="cov8" title="1">return &amp;NeatGenotype{
+                maxSynapseValue:       3,
+                numInputs:             inputs,
+                numOutputs:            outputs,
+                neuronOrder:           neuronOrder,
+                inverseNeuronOrder:    inverseNeuronOrder,
+                activations:           activations,
+                weights:               weights,
+                synapseEndpointLookup: synapseEndpointLookup,
+                endpointSynapseLookup: endpointSynapseLookup,
+                forwardSynapses:       forwardSyanpses,
+                backwardSynapses:      backwardSyanpses,
+                selfSynapses:          selfSyanpses,
+        }</span>
+}
+
+// Clone returns a new genotype that is an exact copy of this genotype.
+func (g *NeatGenotype) Clone() any <span class="cov8" title="1">{
+        gc := &amp;NeatGenotype{
+                g.maxSynapseValue,
+                g.numInputs,
+                g.numOutputs,
+                slices.Clone(g.neuronOrder),
+                maps.Clone(g.inverseNeuronOrder),
+                maps.Clone(g.activations),
+                maps.Clone(g.weights),
+                maps.Clone(g.synapseEndpointLookup),
+                maps.Clone(g.endpointSynapseLookup),
+                slices.Clone(g.forwardSynapses),
+                slices.Clone(g.backwardSynapses),
+                slices.Clone(g.selfSynapses),
+        }
+
+        return gc
+}</span>
+
+func (g *NeatGenotype) isInputOrder(order int) bool <span class="cov8" title="1">{
+        return order &lt; g.numInputs
+}</span>
+
+func (g *NeatGenotype) isOutputOrder(order int) bool <span class="cov8" title="1">{
+        return order &gt;= len(g.neuronOrder)-g.numOutputs
+}</span>
+
+// NumInputNeurons returns the number of input neurons in the genotype.
+func (g *NeatGenotype) NumInputNeurons() int <span class="cov8" title="1">{
+        return g.numInputs
+}</span>
+
+// NumOutputNeurons returns the number of output neurons in the genotype.
+func (g *NeatGenotype) NumOutputNeurons() int <span class="cov8" title="1">{
+        return g.numOutputs
+}</span>
+
+// NumHiddenNeurons returns the number of hidden neurons in the genotype.
+func (g *NeatGenotype) NumHiddenNeurons() int <span class="cov8" title="1">{
+        return len(g.activations) - g.numInputs - g.numOutputs
+}</span>
+
+// NumNeurons returns the total number of neurons in the genotype.
+func (g *NeatGenotype) NumNeurons() int <span class="cov0" title="0">{
+        return len(g.activations)
+}</span>
+
+// NumSynapses returns the total number of synapses in the genotype.
+func (g *NeatGenotype) NumSynapses() int <span class="cov0" title="0">{
+        return len(g.weights)
+}</span>
+
+// Validate runs as many checks as possible to check the genotype is valid.
+// It is really only designed to be used as part of a test suite to catch errors with the package.
+// This should never throw an error, but if it does either there is a bug in the package, or the user has somehow invalidated the genotype.
+func (g *NeatGenotype) Validate() error <span class="cov8" title="1">{
+        // Check there are enough inputs and outputs
+        if g.numInputs &lt;= 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("not enough inputs: %v", g.numInputs)
+        }</span>
+        <span class="cov8" title="1">if g.numOutputs &lt;= 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("not enough outputs: %v", g.numOutputs)
+        }</span>
+
+        // Check there are at least enough input and output nodes
+        <span class="cov8" title="1">if len(g.neuronOrder) &lt; g.numInputs+g.numOutputs </span><span class="cov0" title="0">{
+                return fmt.Errorf("than number of inputs (%v) and outputs (%v) is not possible with the number of nodes loaded (%v)", g.numInputs, g.numOutputs, len(g.neuronOrder))
+        }</span>
+
+        // Check max synapse value is valid
+        <span class="cov8" title="1">if g.maxSynapseValue &lt;= 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("invalid maximum synapse value: %v", g.maxSynapseValue)
+        }</span>
+
+        // Ensure that all node indexes have same length
+        <span class="cov8" title="1">if len(g.neuronOrder) != len(g.inverseNeuronOrder) </span><span class="cov0" title="0">{
+                return fmt.Errorf("inverse neuron order has length %v but neuron order has length %v", len(g.inverseNeuronOrder), len(g.neuronOrder))
+        }</span>
+        <span class="cov8" title="1">if len(g.neuronOrder) != len(g.activations) </span><span class="cov0" title="0">{
+                return fmt.Errorf("activations has length %v but neuron order has length %v", len(g.activations), len(g.neuronOrder))
+        }</span>
+
+        // Ensure that all weight indexes have same length
+        <span class="cov8" title="1">if len(g.weights) != len(g.synapseEndpointLookup) </span><span class="cov0" title="0">{
+                return fmt.Errorf("synapse endpoint lookup has length %v but weights has length %v", len(g.synapseEndpointLookup), len(g.weights))
+        }</span>
+        <span class="cov8" title="1">if len(g.weights) != len(g.endpointSynapseLookup) </span><span class="cov0" title="0">{
+                return fmt.Errorf("endpoint synapse lookup has length %v but weights has length %v", len(g.endpointSynapseLookup), len(g.weights))
+        }</span>
+        <span class="cov8" title="1">if len(g.weights) != len(g.forwardSynapses)+len(g.backwardSynapses)+len(g.selfSynapses) </span><span class="cov0" title="0">{
+                return fmt.Errorf("forward, backward, and self synapses have combined length %v but weights has length %v", len(g.forwardSynapses)+len(g.backwardSynapses)+len(g.selfSynapses), len(g.weights))
+        }</span>
+
+        // Ensure that there are no ids that are the same between the neurons and the synapses
+        <span class="cov8" title="1">foundIDs := make(map[int]bool)
+        for id := range g.activations </span><span class="cov8" title="1">{
+                if _, ok := foundIDs[int(id)]; ok </span><span class="cov0" title="0">{
+                        return fmt.Errorf("repeated id: %v", id)
+                }</span>
+                <span class="cov8" title="1">foundIDs[int(id)] = true</span>
+        }
+        <span class="cov8" title="1">for id := range g.weights </span><span class="cov8" title="1">{
+                if _, ok := foundIDs[int(id)]; ok </span><span class="cov0" title="0">{
+                        return fmt.Errorf("repeated id: %v", id)
+                }</span>
+                <span class="cov8" title="1">foundIDs[int(id)] = true</span>
+        }
+
+        // Check that synapseEPLookup and EPSynapseLookup are synced.
+        // Only need to do this one way because we have already checked that they have same length
+        <span class="cov8" title="1">for id, ep := range g.synapseEndpointLookup </span><span class="cov8" title="1">{
+                if id2, ok := g.endpointSynapseLookup[ep]; !ok </span><span class="cov0" title="0">{
+                        return fmt.Errorf("missing id that exists in synapse endpoint lookup but not in endpoint synapse lookup: %v", id)
+                }</span> else<span class="cov8" title="1"> if id != id2 </span><span class="cov0" title="0">{
+                        return fmt.Errorf("synapse endpoint lookup and endpoint synapse lookup are not symmetrical with id: %v (there and back becomes %v)", id, id2)
+                }</span>
+        }
+
+        // Check that weights and synapseEPLookup are synced.
+        // Again, they already have same length.
+        <span class="cov8" title="1">for id := range g.synapseEndpointLookup </span><span class="cov8" title="1">{
+                if _, ok := g.weights[id]; !ok </span><span class="cov0" title="0">{
+                        return fmt.Errorf("missing id that exists in synapse endpoint lookup but not in weights: %v", id)
+                }</span>
+        }
+
+        // Check that neuron order and inverse neuron order are synced
+        <span class="cov8" title="1">for i := range g.neuronOrder </span><span class="cov8" title="1">{
+                if g.inverseNeuronOrder[g.neuronOrder[i]] != i </span><span class="cov0" title="0">{
+                        return fmt.Errorf("order %v is not symmetrical in neuron order and inverse neuron order", i)
+                }</span>
+        }
+
+        // Check that all classes of synapse are correctly categorised
+        <span class="cov8" title="1">for _, sid := range g.forwardSynapses </span><span class="cov8" title="1">{
+                ep := g.synapseEndpointLookup[sid]
+                of, ot := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+                if ot &lt;= of </span><span class="cov0" title="0">{
+                        return fmt.Errorf("synapse with id %v is incorrectly categorised as forward", sid)
+                }</span>
+        }
+        <span class="cov8" title="1">for _, sid := range g.backwardSynapses </span><span class="cov8" title="1">{
+                ep := g.synapseEndpointLookup[sid]
+                of, ot := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+                if ot &gt;= of </span><span class="cov0" title="0">{
+                        return fmt.Errorf("synapse with id %v is incorrectly categorised as backward", sid)
+                }</span>
+        }
+        <span class="cov8" title="1">for _, sid := range g.selfSynapses </span><span class="cov8" title="1">{
+                ep := g.synapseEndpointLookup[sid]
+                of, ot := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+                if ot != of </span><span class="cov0" title="0">{
+                        return fmt.Errorf("synapse with id %v is incorrectly categorised as self", sid)
+                }</span>
+        }
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// AddRandomNeuron adds a new neuron to the genotype on a random forward synapse.
+// It will return false if there are no forward synapses to add to.
+// The new neuron will have a random activation function from the given list of activations.
+func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activation) bool <span class="cov8" title="1">{
+        if len(g.forwardSynapses) == 0 </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        // We only ever want to add nodes on forward synapses
+        <span class="cov8" title="1">sid := g.forwardSynapses[rand.Intn(len(g.forwardSynapses))]
+
+        ep := g.synapseEndpointLookup[sid]
+
+        newSid := NeatSynapseID(counter.Next())
+        newNid := NeatNeuronID(counter.Next())
+
+        epa := NeatSynapseEP{ep.From, newNid}
+        epb := NeatSynapseEP{newNid, ep.To}
+
+        // Swap the old connection for a, which will also retain the original weight
+        delete(g.endpointSynapseLookup, ep)
+        g.endpointSynapseLookup[epa] = sid
+        g.synapseEndpointLookup[sid] = epa
+        // Don't need to modify weights because weights[sid] is already there
+
+        // Create a new connection for b, with weight of 1 to minimise affect on behaviour
+        g.endpointSynapseLookup[epb] = newSid
+        g.synapseEndpointLookup[newSid] = epb
+        g.weights[newSid] = 1
+
+        // Find the two original endpoints orders, and also which was first and which was second
+        ao, bo := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+
+        // Add b to the index of its synapse class
+        if ao &lt; bo </span><span class="cov8" title="1">{
+                g.forwardSynapses = append(g.forwardSynapses, newSid)
+        }</span> else<span class="cov0" title="0"> if ao &gt; bo </span><span class="cov0" title="0">{
+                g.backwardSynapses = append(g.backwardSynapses, newSid)
+        }</span> else<span class="cov0" title="0"> {
+                g.selfSynapses = append(g.selfSynapses, newSid)
+        }</span>
+
+        // Create a new neuron
+        <span class="cov8" title="1">firstO, secondO := ao, bo
+        if bo &lt; ao </span><span class="cov0" title="0">{
+                firstO, secondO = bo, ao
+        }</span>
+
+        // Check that the synapse is valid. If it is not, somthing has gone wrong
+        <span class="cov8" title="1">if g.isInputOrder(ao) &amp;&amp; g.isInputOrder(bo) </span><span class="cov0" title="0">{
+                panic("trying to insert a node on a connection between two inputs, either a bug has occured or you have created an invalid genotype")</span>
+        } else<span class="cov8" title="1"> if g.isOutputOrder(ao) &amp;&amp; g.isOutputOrder(bo) </span><span class="cov0" title="0">{
+                panic("trying to insert a node on a connection between two outputs, either a bug has occured or you have created an invalid genotype")</span>
+        } else<span class="cov8" title="1"> if g.isInputOrder(bo) </span><span class="cov0" title="0">{
+                panic("trying to insert a node on a connection that ends in an input, either a bug has occured or you have created an invalid genotype")</span>
+        }
+        // Find the new order of the neuron
+        <span class="cov8" title="1">no := int(math.Round((float64(ao) + float64(bo)) / 2.0))     // Find the order that is halfway between them
+        startPosition := max(g.numInputs, firstO+1)                  // First valid position INCLUSIVE
+        endPosition := min(len(g.neuronOrder)-g.numOutputs, secondO) // Last valid position INCLUSIVE
+        if startPosition &gt; endPosition </span><span class="cov0" title="0">{
+                panic("failed to find valid placement of neuron, this should not have happened")</span>
+        }
+        <span class="cov8" title="1">if no &lt; startPosition </span><span class="cov8" title="1">{
+                no = startPosition
+        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov8" title="1">{
+                no = endPosition
+        }</span>
+
+        // Insert the neuron at that order
+        <span class="cov8" title="1">newNeuronOrder := make([]NeatNeuronID, len(g.neuronOrder)+1)
+        copy(newNeuronOrder, g.neuronOrder[:no])
+        newNeuronOrder[no] = newNid
+        copy(newNeuronOrder[no+1:], g.neuronOrder[no:])
+        g.neuronOrder = newNeuronOrder
+        for i := no; i &lt; len(g.neuronOrder); i++ </span><span class="cov8" title="1">{
+                g.inverseNeuronOrder[g.neuronOrder[i]] = i
+        }</span>
+        // Add the activation
+        <span class="cov8" title="1">g.activations[newNid] = activations[rand.Intn(len(activations))]
+
+        return true</span>
+}
+
+// AddRandomSynapse adds a new synapse to the genotype between two nodes.
+// It will return false if it failed to find a place to put the synapse after 10 tries.
+// The synapse will have a random weight from a normal distribution with the given standard deviation.
+// If recurrent is true, the synapse will be recurrent, otherwise it will not.
+func (g *NeatGenotype) AddRandomSynapse(counter *Counter, weightStd float64, recurrent bool) bool <span class="cov8" title="1">{
+        // Almost always find a new connection after 10 tries
+        for i := 0; i &lt; 10; i++ </span><span class="cov8" title="1">{
+                ao := rand.Intn(len(g.neuronOrder))
+                bo := rand.Intn(len(g.neuronOrder))
+                if ao == bo &amp;&amp; !recurrent </span><span class="cov8" title="1">{
+                        continue</span> // No self connections if non recurrent
+                }
+                <span class="cov8" title="1">if (!recurrent &amp;&amp; ao &gt; bo) || (recurrent &amp;&amp; bo &gt; ao) </span><span class="cov8" title="1">{
+                        ao, bo = bo, ao // Ensure that this connection is of correct type
+                }</span>
+                <span class="cov8" title="1">if (g.isInputOrder(bo)) || (g.isOutputOrder(ao) &amp;&amp; g.isOutputOrder(bo)) </span><span class="cov8" title="1">{
+                        continue</span> // Trying to connect either anything-input or output-output
+                }
+                <span class="cov8" title="1">aid, bid := g.neuronOrder[ao], g.neuronOrder[bo]
+                ep := NeatSynapseEP{aid, bid}
+                if _, ok := g.endpointSynapseLookup[ep]; ok </span><span class="cov8" title="1">{
+                        continue</span> // This connection already exists, try to find another
+                }
+                <span class="cov8" title="1">sid := NeatSynapseID(counter.Next())
+                g.endpointSynapseLookup[ep] = sid
+                g.synapseEndpointLookup[sid] = ep
+                g.weights[sid] = clamp(rand.NormFloat64()*weightStd, -g.maxSynapseValue, g.maxSynapseValue)
+                if !recurrent </span><span class="cov8" title="1">{
+                        g.forwardSynapses = append(g.forwardSynapses, sid)
+                }</span> else<span class="cov8" title="1"> if ep.From == ep.To </span><span class="cov8" title="1">{
+                        g.selfSynapses = append(g.selfSynapses, sid)
+                }</span> else<span class="cov8" title="1"> {
+                        g.backwardSynapses = append(g.backwardSynapses, sid)
+                }</span>
+                <span class="cov8" title="1">return true</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// MutateRandomSynapse will change the weight of a random synapse by a random amount from a normal distribution with the given standard deviation.
+// It will return false if there are no synapses to mutate.
+func (g *NeatGenotype) MutateRandomSynapse(std float64) bool <span class="cov8" title="1">{
+        if len(g.weights) == 0 </span><span class="cov8" title="1">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">sid := randomMapKey(g.weights)
+        g.weights[sid] = clamp(g.weights[sid]+rand.NormFloat64()*std, -g.maxSynapseValue, g.maxSynapseValue)
+
+        return true</span>
+}
+
+// RemoveRandomSynapse will remove a random synapse from the genotype.
+// It will return false if there are no synapses to remove.
+func (g *NeatGenotype) RemoveRandomSynapse() bool <span class="cov8" title="1">{
+        if len(g.weights) == 0 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov8" title="1">sid := randomMapKey(g.weights)
+        ep := g.synapseEndpointLookup[sid]
+
+        fo, to := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+        if fo &lt; to </span><span class="cov8" title="1">{
+                idx := slices.Index(g.forwardSynapses, sid)
+                g.forwardSynapses[idx] = g.forwardSynapses[len(g.forwardSynapses)-1]
+                g.forwardSynapses = g.forwardSynapses[:len(g.forwardSynapses)-1]
+        }</span> else<span class="cov8" title="1"> if fo &gt; to </span><span class="cov8" title="1">{
+                idx := slices.Index(g.backwardSynapses, sid)
+                g.backwardSynapses[idx] = g.backwardSynapses[len(g.backwardSynapses)-1]
+                g.backwardSynapses = g.backwardSynapses[:len(g.backwardSynapses)-1]
+        }</span> else<span class="cov0" title="0"> {
+                idx := slices.Index(g.selfSynapses, sid)
+                g.selfSynapses[idx] = g.selfSynapses[len(g.selfSynapses)-1]
+                g.selfSynapses = g.selfSynapses[:len(g.selfSynapses)-1]
+        }</span>
+
+        <span class="cov8" title="1">delete(g.weights, sid)
+        delete(g.synapseEndpointLookup, sid)
+        delete(g.endpointSynapseLookup, ep)
+        return true</span>
+}
+
+// ResetRandomSynapse will reset the weight of a random synapse to 0.
+// It will return false if there are no synapses to reset.
+func (g *NeatGenotype) ResetRandomSynapse() bool <span class="cov0" title="0">{
+        if len(g.weights) == 0 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">sid := randomMapKey(g.weights)
+        g.weights[sid] = 0
+        return true</span>
+}
+
+// MutateRandomActivation will change the activation function of a random hidden neuron to
+// a random activation function from the given list of activations.
+// It will return false if there are no hidden neurons to mutate.
+func (g *NeatGenotype) MutateRandomActivation(activations ...Activation) bool <span class="cov8" title="1">{
+        numHidden := len(g.neuronOrder) - g.numInputs - g.numOutputs
+        if numHidden &lt;= 0 </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">i := g.numInputs + rand.Intn(numHidden)
+        g.activations[g.neuronOrder[i]] = activations[rand.Intn(len(activations))]
+        return true</span>
+}
+
+var _ Mutation[*NeatGenotype] = &amp;NeatMutationStd{}
+
+// NeatMutationStd is a reproduction strategy that uses a standard deviation for the number of mutations in each category.
+// The standard deviation is not scaled by the size of the network, meaning that larger networks will tend to have more mutations than smaller networks.
+type NeatMutationStd struct {
+        // The standard deviation for the number of new synapses
+        StdNumNewSynapses float64
+        // The standard deviation for the number of new recurrent synapses
+        StdNumNewRecurrentSynapses float64
+        // The standard deviation for the number of new neurons
+        StdNumNewNeurons float64
+        // The standard deviation for the number of synapses to mutate
+        StdNumMutateSynapses float64
+        // The standard deviation for the number of synapses to prune
+        StdNumPruneSynapses float64
+        // The standard deviation for the number of activations to mutate
+        StdNumMutateActivations float64
+
+        // The standard deviation for the weight of new synapses
+        StdNewSynapseWeight float64
+        // The standard deviation for the weight of mutated synapses
+        StdMutateSynapseWeight float64
+
+        // The maximum number of hidden neurons this mutation can add
+        MaxHiddenNeurons int
+
+        // The counter to use for new synapse IDs
+        Counter *Counter
+        // The possible activations to use for new neurons
+        PossibleActivations []Activation
+}
+
+// Reproduce creates a new genotype by crossing over and mutating the given genotypes.
+func (r *NeatMutationStd) Mutate(g *NeatGenotype) <span class="cov8" title="1">{
+        for i := 0; i &lt; stdN(r.StdNewSynapseWeight); i++ </span><span class="cov8" title="1">{
+                g.AddRandomSynapse(r.Counter, r.StdNewSynapseWeight, false)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; stdN(r.StdNumNewRecurrentSynapses); i++ </span><span class="cov8" title="1">{
+                g.AddRandomSynapse(r.Counter, r.StdNewSynapseWeight, true)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; stdN(r.StdNumNewNeurons); i++ </span><span class="cov8" title="1">{
+                if r.MaxHiddenNeurons &lt; 0 || g.NumHiddenNeurons() &lt; r.MaxHiddenNeurons </span><span class="cov8" title="1">{
+                        g.AddRandomNeuron(r.Counter, r.PossibleActivations...)
+                }</span>
+        }
+        <span class="cov8" title="1">for i := 0; i &lt; stdN(r.StdNumMutateSynapses); i++ </span><span class="cov8" title="1">{
+                g.MutateRandomSynapse(r.StdMutateSynapseWeight)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; stdN(r.StdNumPruneSynapses); i++ </span><span class="cov0" title="0">{
+                g.RemoveRandomSynapse()
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; stdN(r.StdNumMutateActivations); i++ </span><span class="cov8" title="1">{
+                g.MutateRandomActivation(r.PossibleActivations...)
+        }</span>
+}
+
+type NeatCrossoverSimple struct{}
+
+var _ Crossover[*NeatGenotype] = &amp;NeatCrossoverSimple{}
+
+type NeatCrossoverAsexual struct{}
+
+var _ Crossover[*NeatGenotype] = &amp;NeatCrossoverAsexual{}
+
+// Crossover implements CrossoverStrategy.
+func (s *NeatCrossoverSimple) Crossover(gs []*NeatGenotype) *NeatGenotype <span class="cov8" title="1">{
+        if len(gs) != 2 </span><span class="cov0" title="0">{
+                panic("expected 2 parents for simple crossover")</span>
+        }
+        <span class="cov8" title="1">g, g2 := gs[0], gs[1]
+        gc := &amp;NeatGenotype{
+                g.maxSynapseValue,
+                g.numInputs,
+                g.numOutputs,
+                slices.Clone(g.neuronOrder),
+                maps.Clone(g.inverseNeuronOrder),
+                maps.Clone(g.activations),
+                maps.Clone(g.weights),
+                maps.Clone(g.synapseEndpointLookup),
+                maps.Clone(g.endpointSynapseLookup),
+                slices.Clone(g.forwardSynapses),
+                slices.Clone(g.backwardSynapses),
+                slices.Clone(g.selfSynapses),
+        }
+
+        for sid, sw := range g2.weights </span><span class="cov8" title="1">{
+                if _, ok := gc.weights[sid]; ok </span><span class="cov8" title="1">{
+                        if rand.Float64() &gt; 0.5 </span><span class="cov8" title="1">{
+                                gc.weights[sid] = sw
+                        }</span>
+                }
+        }
+
+        <span class="cov8" title="1">return gc</span>
+}
+
+// NumParents implements CrossoverStrategy.
+func (s *NeatCrossoverSimple) NumParents() int <span class="cov8" title="1">{
+        return 2
+}</span>
+
+func (s *NeatCrossoverAsexual) Crossover(gs []*NeatGenotype) *NeatGenotype <span class="cov0" title="0">{
+        if len(gs) != 1 </span><span class="cov0" title="0">{
+                panic("expected 1 parent for asexual crossover")</span>
+        }
+        <span class="cov0" title="0">return Clone(gs[0])</span>
+}
+
+func (s *NeatCrossoverAsexual) NumParents() int <span class="cov0" title="0">{
+        return 1
+}</span>
+
+type phenotypeConnection struct {
+        toIdx int
+        w     float64
+}
+
+var _ Forwarder = &amp;NeatPhenotype{}
+
+// NeatPhenotype is a phenotype for a NEAT genotype.
+// It conceptually represents a neural network, built according to the instructions in the NEATGenotype (DNA).
+// Once built, the NeatPhenotype can be used to forward propagate inputs through the network,
+// but it cannot be modified though mutation or corss-over.
+type NeatPhenotype struct {
+        numIn            int
+        numOut           int
+        accumulators     []float64
+        lastAccumulators []float64
+        activations      []Activation
+        forwardWeights   [][]phenotypeConnection
+        recurrentWeights [][]phenotypeConnection
+}
+
+// Build a NEATPhenotype from a NEATGenotype.
+func (g *NeatGenotype) Build() Forwarder <span class="cov8" title="1">{
+        accs := make([]float64, len(g.neuronOrder))
+        laccs := make([]float64, len(g.neuronOrder))
+        acts := make([]Activation, len(g.neuronOrder))
+        fwdWeights := make([][]phenotypeConnection, len(g.neuronOrder))
+        recurrentWeights := make([][]phenotypeConnection, len(g.neuronOrder))
+        for no, nid := range g.neuronOrder </span><span class="cov8" title="1">{
+                acts[no] = g.activations[nid]
+                fwdWeights[no] = make([]phenotypeConnection, 0)
+                recurrentWeights[no] = make([]phenotypeConnection, 0)
+        }</span>
+        <span class="cov8" title="1">for sid, w := range g.weights </span><span class="cov8" title="1">{
+                ep := g.synapseEndpointLookup[sid]
+                oa, ob := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+                if ob &gt; oa </span><span class="cov8" title="1">{
+                        fwdWeights[oa] = append(fwdWeights[oa], phenotypeConnection{ob, w})
+                }</span> else<span class="cov8" title="1"> {
+                        recurrentWeights[oa] = append(recurrentWeights[oa], phenotypeConnection{ob, w})
+                }</span>
+        }
+        <span class="cov8" title="1">return &amp;NeatPhenotype{
+                numIn:            g.numInputs,
+                numOut:           g.numOutputs,
+                accumulators:     accs,
+                lastAccumulators: laccs,
+                activations:      acts,
+                forwardWeights:   fwdWeights,
+                recurrentWeights: recurrentWeights,
+        }</span>
+}
+
+// Forward propagate inputs through the network, returning the resulting outputs.
+func (p *NeatPhenotype) Forward(x []float64) []float64 <span class="cov8" title="1">{
+        if len(x) != p.numIn </span><span class="cov0" title="0">{
+                panic("incorrect number of inputs")</span>
+        }
+        // Reset accumulators to default vals (remember what they were before incase we need recurrent connections)
+        <span class="cov8" title="1">if len(p.recurrentWeights) &gt; 0 </span><span class="cov8" title="1">{ // For efficiency
+                copy(p.lastAccumulators, p.accumulators)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; len(p.accumulators); i++ </span><span class="cov8" title="1">{
+                if i &lt; len(x) </span><span class="cov8" title="1">{
+                        p.accumulators[i] = x[i]
+                }</span> else<span class="cov8" title="1"> {
+                        p.accumulators[i] = 0
+                }</span>
+        }
+        <span class="cov8" title="1">if len(p.recurrentWeights) &gt; 0 </span><span class="cov8" title="1">{ // For efficiency
+                // Apply recurrent connections (does not matter what order we do this in)
+                for i := 0; i &lt; len(p.accumulators); i++ </span><span class="cov8" title="1">{
+                        for _, w := range p.recurrentWeights[i] </span><span class="cov8" title="1">{
+                                p.accumulators[w.toIdx] += w.w * p.lastAccumulators[i]
+                        }</span>
+                }
+        }
+        // Apply forward connections
+        <span class="cov8" title="1">for i := 0; i &lt; len(p.accumulators); i++ </span><span class="cov8" title="1">{
+                p.accumulators[i] = Activate(p.accumulators[i], p.activations[i])
+                for _, w := range p.forwardWeights[i] </span><span class="cov8" title="1">{
+                        p.accumulators[w.toIdx] += w.w * p.accumulators[i]
+                }</span>
+        }
+        // Copy output array to avoid modification of internal state
+        <span class="cov8" title="1">outs := make([]float64, p.numOut)
+        copy(outs, p.accumulators[len(p.accumulators)-p.numOut:])
+        // Reuturn
+        return outs</span>
+}
+
+// Reset will clear the recurrent memories of the phenotype.
+func (p *NeatPhenotype) Reset() <span class="cov0" title="0">{
+        for i := range p.accumulators </span><span class="cov0" title="0">{
+                p.accumulators[i] = 0
+        }</span>
+}
+
+// Make sure we implement json marshalling
+var _ json.Marshaler = &amp;NeatGenotype{}
+var _ json.Unmarshaler = &amp;NeatGenotype{}
+
+type marshallableNeuron struct {
+        ID         NeatNeuronID `json:"id"`
+        Activation Activation   `json:"activation"`
+}
+
+type marshallableSynapse struct {
+        ID     NeatSynapseID `json:"id"`
+        From   NeatNeuronID  `json:"from"`
+        To     NeatNeuronID  `json:"to"`
+        Weight float64       `json:"weight"`
+}
+
+type marshallableGenotype struct {
+        NumIn         int                   `json:"num_in"`
+        NumOut        int                   `json:"num_out"`
+        Neurons       []marshallableNeuron  `json:"neurons"`
+        Synapses      []marshallableSynapse `json:"synapses"`
+        MaxSynapseVal float64               `json:"max_synapse_val"`
+}
+
+// MarshalJSON implements json.Marshaler, allowing the genotype to be marshalled to JSON.
+func (g *NeatGenotype) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+        mns := make([]marshallableNeuron, len(g.neuronOrder))
+        for no, nid := range g.neuronOrder </span><span class="cov8" title="1">{
+                mns[no] = marshallableNeuron{nid, g.activations[nid]}
+        }</span>
+        <span class="cov8" title="1">mss := make([]marshallableSynapse, 0, len(g.weights))
+        for sid, w := range g.weights </span><span class="cov8" title="1">{
+                mss = append(mss, marshallableSynapse{
+                        ID:     sid,
+                        From:   g.synapseEndpointLookup[sid].From,
+                        To:     g.synapseEndpointLookup[sid].To,
+                        Weight: w,
+                })
+        }</span>
+        <span class="cov8" title="1">mg := marshallableGenotype{g.numInputs, g.numOutputs, mns, mss, g.maxSynapseValue}
+        return json.Marshal(&amp;mg)</span>
+}
+
+// UnmarshalJSON implements json.Unmarshaler, allowing the genotype to be unmarshalled from JSON.
+//
+// TODO(Needs more validation)
+func (g *NeatGenotype) UnmarshalJSON(bs []byte) error <span class="cov8" title="1">{
+        mg := marshallableGenotype{}
+        err := json.Unmarshal(bs, &amp;mg)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">g.neuronOrder = make([]NeatNeuronID, len(mg.Neurons))
+        g.inverseNeuronOrder = make(map[NeatNeuronID]int)
+        g.activations = make(map[NeatNeuronID]Activation)
+        for ni, mn := range mg.Neurons </span><span class="cov8" title="1">{
+                g.activations[mn.ID] = mn.Activation
+                g.neuronOrder[ni] = mn.ID
+                g.inverseNeuronOrder[mn.ID] = ni
+        }</span>
+        <span class="cov8" title="1">g.weights = make(map[NeatSynapseID]float64)
+        g.synapseEndpointLookup = make(map[NeatSynapseID]NeatSynapseEP)
+        g.endpointSynapseLookup = make(map[NeatSynapseEP]NeatSynapseID)
+        g.forwardSynapses = make([]NeatSynapseID, 0)
+        g.backwardSynapses = make([]NeatSynapseID, 0)
+        g.selfSynapses = make([]NeatSynapseID, 0)
+        for _, ms := range mg.Synapses </span><span class="cov8" title="1">{
+                ep := NeatSynapseEP{ms.From, ms.To}
+                g.weights[ms.ID] = ms.Weight
+                g.endpointSynapseLookup[ep] = ms.ID
+                g.synapseEndpointLookup[ms.ID] = ep
+                fromOrder := g.inverseNeuronOrder[ep.From]
+                toOrder := g.inverseNeuronOrder[ep.To]
+                if fromOrder &lt; toOrder </span><span class="cov8" title="1">{
+                        g.forwardSynapses = append(g.forwardSynapses, ms.ID)
+                }</span> else<span class="cov0" title="0"> if fromOrder &gt; toOrder </span><span class="cov0" title="0">{
+                        g.backwardSynapses = append(g.backwardSynapses, ms.ID)
+                }</span> else<span class="cov0" title="0"> {
+                        g.selfSynapses = append(g.selfSynapses, ms.ID)
+                }</span>
+        }
+
+        <span class="cov8" title="1">g.numInputs = mg.NumIn
+        g.numOutputs = mg.NumOut
+        g.maxSynapseValue = mg.MaxSynapseVal
+        if err := g.Validate(); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("genotype was invalid upon loading: %v", err)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// RenderDot returns a string in the DOT language that represents the genotype.
+// This DOT code cannot be use to recreate the genotype, but can be used to visualise it using Graphviz.
+func (g *NeatGenotype) RenderDot(width, height float64) string <span class="cov8" title="1">{
+        graphDrawer := newSimpleGraphvizWriter()
+        graphDrawer.writeGraphParam("rankdir", "LR")
+        graphDrawer.writeGraphParam("ratio", "fill")
+        graphDrawer.writeGraphParam("size", fmt.Sprintf("%v,%v", width, height))
+        graphDrawer.writeGraphParam("layout", "dot")
+
+        inputRanks := []string{}
+        outputRanks := []string{}
+
+        for no, nid := range g.neuronOrder </span><span class="cov8" title="1">{
+                name := fmt.Sprintf("N%v", nid)
+                label := fmt.Sprintf("N%v [%v]\n%v", nid, no, g.activations[nid])
+                color := "black"
+                if no &lt; g.numInputs </span><span class="cov8" title="1">{
+                        color = "green"
+                        inputRanks = append(inputRanks, name)
+                }</span> else<span class="cov8" title="1"> if no &gt;= len(g.neuronOrder)-g.numOutputs </span><span class="cov8" title="1">{
+                        color = "red"
+                        outputRanks = append(outputRanks, name)
+                }</span>
+                <span class="cov8" title="1">graphDrawer.writeNode(name, label, color)</span>
+        }
+
+        <span class="cov8" title="1">graphDrawer.writeMinRank(inputRanks)
+        graphDrawer.writeMaxRank(outputRanks)
+
+        for wid, w := range g.weights </span><span class="cov8" title="1">{
+                ep := g.synapseEndpointLookup[wid]
+                of, ot := g.inverseNeuronOrder[ep.From], g.inverseNeuronOrder[ep.To]
+                fromName := fmt.Sprintf("N%v", ep.From)
+                toName := fmt.Sprintf("N%v", ep.To)
+                label := fmt.Sprintf("C%v\n%.3f", wid, w)
+                color := "black"
+                if of &gt;= ot </span><span class="cov0" title="0">{
+                        color = "red"
+                }</span>
+                <span class="cov8" title="1">graphDrawer.writeEdge(fromName, toName, label, color)</span>
+        }
+        <span class="cov8" title="1">return graphDrawer.dot()</span>
+}
+
+// RenderImage returns an image of the genotype using graphviz.
+func (g *NeatGenotype) RenderImage(width, height float64) image.Image <span class="cov8" title="1">{
+        graph, err := graphviz.ParseBytes([]byte(g.RenderDot(width, height)))
+        if err != nil </span><span class="cov0" title="0">{
+                panic(fmt.Sprintf("error when creating a dot graph, this should not have happened (please report bug): %v", err))</span>
+        }
+        <span class="cov8" title="1">gv := graphviz.New()
+        img, err := gv.RenderImage(graph)
+        if err != nil </span><span class="cov0" title="0">{
+                panic(fmt.Sprintf("error when creating an image from dot, this should not have happened (please report bug): %v", err))</span>
+        }
+        <span class="cov8" title="1">return img</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package goevo
+
+var _ Population[int] = &amp;SimplePopulation[int]{}
+
+// SimplePopulation has a single species, and generates the entire next generation by selcting and breeding from the previous one.
+type SimplePopulation[T any] struct {
+        Agents       []*Agent[T]
+        Selection    Selection[T]
+        Reproduction Reproduction[T]
+}
+
+// NewSimplePopulation creates a new SimplePopulation with n agents, each with a new genotype created by newGenotype.
+func NewSimplePopulation[T any](newGenotype func() T, n int, selection Selection[T], reproduction Reproduction[T]) *SimplePopulation[T] <span class="cov8" title="1">{
+        agents := make([]*Agent[T], n)
+        for i := range agents </span><span class="cov8" title="1">{
+                agents[i] = NewAgent(newGenotype())
+        }</span>
+        <span class="cov8" title="1">return &amp;SimplePopulation[T]{
+                Agents:       agents,
+                Selection:    selection,
+                Reproduction: reproduction,
+        }</span>
+}
+
+// NextGeneration creates a new SimplePopulation from the current one, using the given selection and reproduction strategies.
+func (p *SimplePopulation[T]) NextGeneration() Population[T] <span class="cov8" title="1">{
+        p.Selection.SetAgents(p.Agents)
+        return NewSimplePopulation(func() T </span><span class="cov8" title="1">{
+                parents := SelectNGenotypes(p.Selection, p.Reproduction.NumParents())
+                return p.Reproduction.Reproduce(parents)
+        }</span>, len(p.Agents), p.Selection, p.Reproduction)
+}
+
+// Agents returns the agents in the population.
+//
+// TODO(change this to an iterator once they get added to the language, as this will increase performance in other cases)
+func (p *SimplePopulation[T]) All() []*Agent[T] <span class="cov8" title="1">{
+        return p.Agents
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package goevo
+
+import (
+        "fmt"
+        "math"
+        "math/rand"
+)
+
+var _ Population[int] = &amp;SpeciatedPopulation[int]{}
+
+// SpeciatedPopulation is a speciated population of agents.
+// Each species has the same number of agents, and there are always the same number of species.
+// Each generation, with a chance, the worst species is removed, and replaced with a random species or the best species.
+type SpeciatedPopulation[T any] struct {
+        // Species is a map of species ID to a slice of agents.
+        Species map[int][]*Agent[T]
+        // RemoveWorstSpeciesChance is the chance that the worst species will be removed each generation.
+        RemoveWorstSpeciesChance float64
+        // StdNumAgentsSwap is the standard deviation of the number of agents to swap between species each generation.
+        // An agent is swapped by moving it to another random species, and moving another agent from that species to this species.
+        StdNumAgentsSwap float64
+        // Counter is a counter to keep track of the new species.
+        Counter *Counter
+        // The selection strategy to use when selecting agents to reproduce.
+        Selection Selection[T]
+        // The reproduction strategy to use when creating new agents.
+        Reproduction Reproduction[T]
+}
+
+// NewSpeciatedPopulation creates a new speciated population.
+func NewSpeciatedPopulation[T any](counter *Counter, newGenotype func() T, numSpecies, numAgentsPerSpecies int, removeWorstSpeciesChance, stdNumAgentsSwap float64, selection Selection[T], reproduction Reproduction[T]) *SpeciatedPopulation[T] <span class="cov8" title="1">{
+        species := make(map[int][]*Agent[T])
+        for i := 0; i &lt; numSpecies; i++ </span><span class="cov8" title="1">{
+                agents := make([]*Agent[T], numAgentsPerSpecies)
+                for j := 0; j &lt; numAgentsPerSpecies; j++ </span><span class="cov8" title="1">{
+                        agents[j] = NewAgent(newGenotype())
+                }</span>
+                <span class="cov8" title="1">species[counter.Next()] = agents</span>
+        }
+        <span class="cov8" title="1">return &amp;SpeciatedPopulation[T]{
+                Species:                  species,
+                RemoveWorstSpeciesChance: removeWorstSpeciesChance,
+                StdNumAgentsSwap:         stdNumAgentsSwap,
+                Counter:                  counter,
+                Selection:                selection,
+                Reproduction:             reproduction,
+        }</span>
+}
+
+// NextGeneration implements [Population].
+func (p *SpeciatedPopulation[T]) NextGeneration() Population[T] <span class="cov8" title="1">{
+        var agentsPerGen int
+        for _, agents := range p.Species </span><span class="cov8" title="1">{
+                agentsPerGen = len(agents)
+                break</span>
+        }
+        <span class="cov8" title="1">if agentsPerGen == 0 </span><span class="cov0" title="0">{
+                panic("population: no agents in species, should not have happened")</span>
+        }
+        <span class="cov8" title="1">numSpecies := len(p.Species)
+        // Calculate the average fitness of each species, checking if it is the worst.
+        worstFitness := math.Inf(1)
+        worstSpecies := 0
+        for i, agents := range p.Species </span><span class="cov8" title="1">{
+                var sum float64
+                for _, agent := range agents </span><span class="cov8" title="1">{
+                        sum += agent.Fitness
+                }</span>
+                <span class="cov8" title="1">avgFitness := sum / float64(agentsPerGen)
+                if avgFitness &lt; worstFitness </span><span class="cov8" title="1">{
+                        worstFitness, worstSpecies = avgFitness, i
+                }</span>
+        }
+        // Calculate the ids of the species to reproduce
+        <span class="cov8" title="1">type speciesToReproduce struct {
+                fromId int
+                newId  int
+        }
+        toReproduce := make([]speciesToReproduce, 0, numSpecies)
+        deleteWorst := rand.Float64() &lt; p.RemoveWorstSpeciesChance
+        for id := range p.Species </span><span class="cov8" title="1">{
+                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">toReproduce = append(toReproduce, speciesToReproduce{id, id})</span>
+        }
+        <span class="cov8" title="1">if deleteWorst </span><span class="cov0" title="0">{
+                // pick and index of the species we already know are going to reproduce
+                fromIndex := rand.Intn(len(toReproduce))
+                // give that species a new id in the next generation
+                toReproduce[fromIndex].newId = p.Counter.Next()
+                // using the same parent species, add a new species also with a new id
+                toReproduce = append(toReproduce, speciesToReproduce{toReproduce[fromIndex].fromId, p.Counter.Next()})
+        }</span>
+        // Create the new species
+        <span class="cov8" title="1">newSpecies := make(map[int][]*Agent[T])
+        for _, r := range toReproduce </span><span class="cov8" title="1">{
+                p.Selection.SetAgents(p.Species[r.fromId])
+                newAgents := make([]*Agent[T], agentsPerGen)
+                for i := range newAgents </span><span class="cov8" title="1">{
+                        parents := SelectNGenotypes(p.Selection, p.Reproduction.NumParents())
+                        newAgents[i] = NewAgent(p.Reproduction.Reproduce(parents))
+                }</span>
+                <span class="cov8" title="1">newSpecies[r.newId] = newAgents</span>
+        }
+        // Swap agents between species
+        <span class="cov8" title="1">numToSwap := int(math.Round(math.Abs(rand.NormFloat64()) * float64(p.StdNumAgentsSwap)))
+        for i := 0; i &lt; numToSwap; i++ </span><span class="cov8" title="1">{
+                aIndex, bIndex := rand.Intn(len(toReproduce)), rand.Intn(len(toReproduce))
+                aId, bId := toReproduce[aIndex].newId, toReproduce[bIndex].newId
+                aAgentIndex, bAgentIndex := rand.Intn(agentsPerGen), rand.Intn(agentsPerGen)
+                newSpecies[aId][aAgentIndex], newSpecies[bId][bAgentIndex] = newSpecies[bId][bAgentIndex], newSpecies[aId][aAgentIndex]
+        }</span>
+        // Sanity checks
+        <span class="cov8" title="1">if len(newSpecies) != numSpecies </span><span class="cov0" title="0">{
+                fmt.Println(len(newSpecies), numSpecies, len(toReproduce), toReproduce)
+                panic("population: wrong number of species, should not have happened")</span>
+        }
+        <span class="cov8" title="1">sanityFoundIds := make(map[int]struct{})
+        for id, agents := range newSpecies </span><span class="cov8" title="1">{
+                if len(agents) != agentsPerGen </span><span class="cov0" title="0">{
+                        panic("population: wrong number of agents in species, should not have happened")</span>
+                }
+                <span class="cov8" title="1">if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov0" title="0">{
+                        panic("population: worst species was not deleted, should not have happened")</span>
+                }
+                <span class="cov8" title="1">if _, ok := sanityFoundIds[id]; ok </span><span class="cov0" title="0">{
+                        panic("population: duplicate species id, should not have happened")</span>
+                }
+                <span class="cov8" title="1">sanityFoundIds[id] = struct{}{}</span>
+        }
+        // Return the new population
+        <span class="cov8" title="1">return &amp;SpeciatedPopulation[T]{
+                Species:                  newSpecies,
+                RemoveWorstSpeciesChance: p.RemoveWorstSpeciesChance,
+                StdNumAgentsSwap:         p.StdNumAgentsSwap,
+                Counter:                  p.Counter,
+                Selection:                p.Selection,
+                Reproduction:             p.Reproduction,
+        }</span>
+}
+
+// All implements [Population].
+func (p *SpeciatedPopulation[T]) All() []*Agent[T] <span class="cov8" title="1">{
+        all := make([]*Agent[T], 0, len(p.Species)*len(p.Species[0]))
+        for _, agents := range p.Species </span><span class="cov8" title="1">{
+                all = append(all, agents...)
+        }</span>
+        <span class="cov8" title="1">return all</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package goevo
+
+import (
+        "math/rand"
+)
+
+// Ensure that TournamentABC implements ABC.
+var _ Selection[int] = &amp;TournamentSelection[int]{}
+
+// TournamentSelection is a TournamentSelection strategy that selects the best agent from a random tournament of agents.
+// It implements [TournamentSelection].
+type TournamentSelection[T any] struct {
+        // The number of agents to include in each tournament.
+        TournamentSize int
+        agents         []*Agent[T]
+}
+
+// SetAgents sets the agents to select from for this generation.
+func (t *TournamentSelection[T]) SetAgents(agents []*Agent[T]) <span class="cov8" title="1">{
+        t.agents = agents
+}</span>
+
+// Select returns an agent selected from the population using a tournament.
+func (t *TournamentSelection[T]) Select() *Agent[T] <span class="cov8" title="1">{
+        if t.agents == nil </span><span class="cov0" title="0">{
+                panic("must call SetAgents before selecting")</span>
+        }
+        <span class="cov8" title="1">if len(t.agents) == 0 </span><span class="cov0" title="0">{
+                panic("must have at least one agent")</span>
+        }
+        <span class="cov8" title="1">if t.TournamentSize &lt;= 0 </span><span class="cov0" title="0">{
+                panic("must have tournamnet size of at least 1")</span>
+        }
+        <span class="cov8" title="1">best := t.agents[rand.Intn(len(t.agents))]
+        for i := 0; i &lt; t.TournamentSize-1; i++ </span><span class="cov8" title="1">{
+                testIndex := rand.Intn(len(t.agents))
+                if t.agents[testIndex].Fitness &gt; best.Fitness </span><span class="cov8" title="1">{
+                        best = t.agents[testIndex]
+                }</span>
+        }
+        <span class="cov8" title="1">return best</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package goevo
+
+// Implementations
+var _ Reproduction[int] = &amp;TwoPhaseReproduction[int]{}
+
+// TwoPhaseReproduction is a [Reproduction] that first performs a [Crossover]
+// and then a [Mutation] on the resulting child.
+type TwoPhaseReproduction[T any] struct {
+        Crossover Crossover[T]
+        Mutate    Mutation[T]
+}
+
+// NewTwoPhaseReproduction creates a new [TwoPhaseReproduction] with the given [Crossover] and [Mutation].
+func NewTwoPhaseReproduction[T any](crossover Crossover[T], mutate Mutation[T]) *TwoPhaseReproduction[T] <span class="cov8" title="1">{
+        return &amp;TwoPhaseReproduction[T]{
+                Crossover: crossover,
+                Mutate:    mutate,
+        }
+}</span>
+
+// Reproduce implements the [Reproduction] interface.
+func (r *TwoPhaseReproduction[T]) Reproduce(parents []T) T <span class="cov8" title="1">{
+        if len(parents) != r.Crossover.NumParents() </span><span class="cov0" title="0">{
+                panic("incorrect number of parents")</span>
+        }
+        <span class="cov8" title="1">child := r.Crossover.Crossover(parents)
+        r.Mutate.Mutate(child)
+        return child</span>
+}
+
+// NumParents implements the [Reproduction] interface.
+func (r *TwoPhaseReproduction[T]) NumParents() int <span class="cov8" title="1">{
+        return r.Crossover.NumParents()
+}</span>
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package goevo
+
+import (
+        "math"
+        "testing"
+)
+
+func testWithXORDataset[T any](t *testing.T, pop Population[T], build func(T) Forwarder) <span class="cov8" title="1">{
+        X := [][]float64{
+                {0, 0, 1},
+                {0, 1, 1},
+                {1, 0, 1},
+                {1, 1, 1},
+        }
+        Y := [][]float64{
+                {0},
+                {1},
+                {1},
+                {0},
+        }
+        testWithDataset(t, X, Y, pop, build)
+}</span>
+
+func testWithRecurrentDataset[T any](t *testing.T, pop Population[T], build func(T) Forwarder) <span class="cov8" title="1">{
+        X := [][]float64{
+                {1},
+                {1},
+                {1},
+                {1},
+        }
+        Y := [][]float64{
+                {0},
+                {1},
+                {1},
+                {0},
+        }
+        testWithDataset(t, X, Y, pop, build)
+}</span>
+
+func testWithDataset[T any](t *testing.T, X, Y [][]float64, pop Population[T], build func(T) Forwarder) <span class="cov8" title="1">{
+        if build == nil </span><span class="cov8" title="1">{
+                build = func(t T) Forwarder </span><span class="cov8" title="1">{
+                        switch t := any(t).(type) </span>{
+                        case Buildable:<span class="cov8" title="1">
+                                return t.Build()</span>
+                        case Forwarder:<span class="cov0" title="0">
+                                return t</span>
+                        default:<span class="cov0" title="0">
+                                panic("unknown type: cannot build or forward, so you need to supply a build function")</span>
+                        }
+                }
+
+        }
+        // We add a bias on the end of each input, which is always 1
+        <span class="cov8" title="1">fitness := func(geno T) float64 </span><span class="cov8" title="1">{
+                f := build(geno)
+                fitness := 0.0
+                for i := range X </span><span class="cov8" title="1">{
+                        pred := f.Forward(X[i])
+                        e := pred[0] - Y[i][0]
+                        fitness -= math.Pow(math.Abs(e), 3)
+                }</span>
+                <span class="cov8" title="1">return fitness</span>
+        }
+
+        <span class="cov8" title="1">testWithFitnessFunc(t, fitness, pop)</span>
+}
+
+func testWithFitnessFunc[T any](t *testing.T, fitness func(T) float64, pop Population[T]) <span class="cov8" title="1">{
+        var maxFitness float64
+        var maxGt T
+        for gen := 0; gen &lt; 5000; gen++ </span><span class="cov8" title="1">{
+                maxFitness = math.Inf(-1)
+                maxGt = *new(T)
+                for _, a := range pop.All() </span><span class="cov8" title="1">{
+                        a.Fitness = fitness(a.Genotype)
+                        if a.Fitness &gt; maxFitness </span><span class="cov8" title="1">{
+                                maxFitness = a.Fitness
+                                maxGt = a.Genotype
+                        }</span>
+                }
+
+                <span class="cov8" title="1">if maxFitness &gt; -0.1 </span><span class="cov8" title="1">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">pop = pop.NextGeneration()</span>
+        }
+        <span class="cov8" title="1">if maxFitness &lt; -0.1 </span><span class="cov0" title="0">{
+                t.Fatalf("Recurrency Failed to converge, ending with fitness %f", maxFitness)
+        }</span>
+        <span class="cov8" title="1">val, ok := any(maxGt).(Validateable)
+        if ok </span><span class="cov8" title="1">{
+                if err := val.Validate(); err != nil </span><span class="cov0" title="0">{
+                        t.Fatalf("final genotype was not valid: %v\nGenotype:\n%v", err, maxGt)
+                }</span>
+        }
+}
+
+func assertEq[T comparable](t *testing.T, a T, b T, name string) <span class="cov8" title="1">{
+        if a != b </span><span class="cov0" title="0">{
+                t.Fatalf("error in check '%s' (not equal): '%v' and '%v'", name, a, b)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package goevo
+
+import (
+        "fmt"
+        "math"
+        "math/rand"
+        "strings"
+)
+
+type floatType interface {
+        float32 | float64
+}
+
+func stdN(std float64) int <span class="cov8" title="1">{
+        v := math.Abs(rand.NormFloat64() * std)
+        if v &gt; std*10 </span><span class="cov0" title="0">{
+                v = std * 10 // Lets just cap this at 10 std to prevent any sillyness
+        }</span>
+        <span class="cov8" title="1">return int(math.Round(v))</span>
+}
+
+func randomMapKey[T comparable, U any](m map[T]U) T <span class="cov8" title="1">{
+        n := rand.Intn(len(m))
+        i := 0
+        for k := range m </span><span class="cov8" title="1">{
+                if i == n </span><span class="cov8" title="1">{
+                        return k
+                }</span>
+                <span class="cov8" title="1">i++</span>
+        }
+        <span class="cov0" title="0">panic("cannot occur")</span>
+}
+
+func min(a, b int) int <span class="cov8" title="1">{
+        if a &lt; b </span><span class="cov8" title="1">{
+                return a
+        }</span>
+        <span class="cov8" title="1">return b</span>
+}
+
+func max(a, b int) int <span class="cov8" title="1">{
+        if a &gt; b </span><span class="cov8" title="1">{
+                return a
+        }</span>
+        <span class="cov8" title="1">return b</span>
+}
+
+func clamp(x, min, max float64) float64 <span class="cov8" title="1">{
+        if x &lt; min </span><span class="cov8" title="1">{
+                return min
+        }</span>
+        <span class="cov8" title="1">if x &gt; max </span><span class="cov8" title="1">{
+                return max
+        }</span>
+        <span class="cov8" title="1">return x</span>
+}
+
+// Utility struct to build up a simple graphviz graph one statement at a time
+type simpleGraphvizWriter struct {
+        lines []string
+}
+
+func newSimpleGraphvizWriter() *simpleGraphvizWriter <span class="cov8" title="1">{
+        return &amp;simpleGraphvizWriter{[]string{}}
+}</span>
+
+func (s *simpleGraphvizWriter) writeGraphParam(name, value string) <span class="cov8" title="1">{
+        s.lines = append(s.lines, fmt.Sprintf("%s=\"%s\";", name, value))
+}</span>
+
+func (s *simpleGraphvizWriter) writeMinRank(nodes []string) <span class="cov8" title="1">{
+        nodesList := strings.Join(nodes, "; ") + ";"
+        s.lines = append(s.lines, fmt.Sprintf("{rank=min; %s}", nodesList))
+}</span>
+
+func (s *simpleGraphvizWriter) writeMaxRank(nodes []string) <span class="cov8" title="1">{
+        nodesList := strings.Join(nodes, "; ") + ";"
+        s.lines = append(s.lines, fmt.Sprintf("{rank=max; %s}", nodesList))
+}</span>
+
+func (s *simpleGraphvizWriter) writeNode(name, label, color string) <span class="cov8" title="1">{
+        s.lines = append(s.lines, fmt.Sprintf("%s [label=\"%s\", color=\"%s\", shape=rect];", name, label, color))
+}</span>
+
+func (s *simpleGraphvizWriter) writeEdge(from, to, label, color string) <span class="cov8" title="1">{
+        s.lines = append(s.lines, fmt.Sprintf("%s -&gt; %s [label=\"%s\", color=\"%s\"];", from, to, label, color))
+}</span>
+
+func (s *simpleGraphvizWriter) dot() string <span class="cov8" title="1">{
+        body := strings.Join(s.lines, "\n\t")
+        return fmt.Sprintf("digraph G {\n\t%s\n}", body)
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
