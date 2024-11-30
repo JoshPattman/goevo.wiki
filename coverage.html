@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/JoshPattman/goevo/m_hillclimber.go (88.9%)</option>
 				
-				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (84.6%)</option>
+				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (83.7%)</option>
 				
 				<option value="file9">github.com/JoshPattman/goevo/m_simplepop.go (100.0%)</option>
 				
@@ -1000,7 +1000,7 @@ func (g *NeatGenotype) RemoveRandomSynapse() bool <span class="cov8" title="1">{
                 idx := slices.Index(g.backwardSynapses, sid)
                 g.backwardSynapses[idx] = g.backwardSynapses[len(g.backwardSynapses)-1]
                 g.backwardSynapses = g.backwardSynapses[:len(g.backwardSynapses)-1]
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 idx := slices.Index(g.selfSynapses, sid)
                 g.selfSynapses[idx] = g.selfSynapses[len(g.selfSynapses)-1]
                 g.selfSynapses = g.selfSynapses[:len(g.selfSynapses)-1]
