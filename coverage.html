@@ -343,8 +343,6 @@ type Generator[T any] interface {
         Next() T
 }
 
-var _ Generator[float64] = &amp;NormalGenerator[float64]{}
-
 // NormalGenerator generates numbers in a normal distribution then casts them to the type.
 type NormalGenerator[T floatType] struct {
         Mean float64
@@ -413,8 +411,6 @@ import (
         "math/rand/v2"
 )
 
-var _ Cloneable = &amp;ArrayGenotype[int]{}
-
 // ArrayGenotype is a genotype that is a slice of values.
 type ArrayGenotype[T any] struct {
         Values []T
@@ -457,8 +453,6 @@ func (g ArrayGenotype[T]) Clone() any <span class="cov8" title="1">{
         return &amp;ArrayGenotype[T]{Values: clone}
 }</span>
 
-var _ Crossover[*ArrayGenotype[int]] = &amp;ArrayCrossoverUniform[int]{}
-
 // ArrayCrossoverUniform is a crossover strategy that selects each gene from one of the parents with equal probability.
 // The location of a gene has no effect on the probability of it being selected from either parent.
 // It requires two parents.
@@ -489,8 +483,6 @@ func (p *ArrayCrossoverUniform[T]) NumParents() int <span class="cov8" title="1"
         return 2
 }</span>
 
-var _ Crossover[*ArrayGenotype[bool]] = &amp;ArrayCrossoverAsexual[bool]{}
-
 // ArrayCrossoverAsexual is a crossover strategy that clones the parent.
 // It only requires one parent.
 type ArrayCrossoverAsexual[T any] struct{}
@@ -507,8 +499,6 @@ func (p *ArrayCrossoverAsexual[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenot
 func (p *ArrayCrossoverAsexual[T]) NumParents() int <span class="cov8" title="1">{
         return 1
 }</span>
-
-var _ Crossover[*ArrayGenotype[int]] = &amp;ArrayCrossoverKPoint[int]{}
 
 // ArrayCrossoverKPoint is a crossover strategy that selects K locations in the genome to switch parents.
 // It requires two parents.
@@ -550,8 +540,6 @@ func (p *ArrayCrossoverKPoint[T]) NumParents() int <span class="cov8" title="1">
         return 2
 }</span>
 
-var _ Mutation[*ArrayGenotype[bool]] = &amp;ArrayMutationRandomBool{}
-
 type ArrayMutationRandomBool struct {
         // The probability of mutating each locus
         MutateProbability float64
@@ -564,8 +552,6 @@ func (s *ArrayMutationRandomBool) Mutate(gt *ArrayGenotype[bool]) <span class="c
                 }</span>
         }
 }
-
-var _ Mutation[*ArrayGenotype[float64]] = &amp;ArrayMutationStd[float64]{}
 
 type ArrayMutationStd[T floatType] struct {
         // The probability of mutating each locus
@@ -581,8 +567,6 @@ func (s *ArrayMutationStd[T]) Mutate(gt *ArrayGenotype[T]) <span class="cov8" ti
                 }</span>
         }
 }
-
-var _ Mutation[*ArrayGenotype[rune]] = &amp;ArrayMutationRandomRune{}
 
 type ArrayMutationRandomRune struct {
         // The probability of mutating each locus
@@ -603,9 +587,6 @@ func (s *ArrayMutationRandomRune) Mutate(gt *ArrayGenotype[rune]) <span class="c
 		<pre class="file" id="file7" style="display: none">package goevo
 
 import "gonum.org/v1/gonum/mat"
-
-var _ Cloneable = &amp;DenseGenotype{}
-var _ Forwarder = &amp;DenseGenotype{}
 
 // DenseGenotype is a type of genotype/phenotype that is a dense feed-forward neural network.
 type DenseGenotype struct {
@@ -706,8 +687,6 @@ func (d *DenseGenotype) Clone() any <span class="cov8" title="1">{
         <span class="cov8" title="1">return gn</span>
 }
 
-var _ Mutation[*DenseGenotype] = &amp;DenseMutationStd{}
-
 // DenseMutationStd is a type of mutation for dense genotypes.
 // For each weight and bias, with a certain chance, it mutates the value within a normal distribution.
 // It then caps all values at the maximum value.
@@ -737,8 +716,6 @@ func (m *DenseMutationStd) Mutate(g *DenseGenotype) <span class="cov8" title="1"
                 mutateMatrix(&amp;mutVecWrapper{b}, m.BiasChance, m.BiasMax, m.BiasStd)
         }</span>
 }
-
-var _ Crossover[*DenseGenotype] = &amp;DenseCrossoverUniform{}
 
 // DenseCrossoverUniform is a type of crossover for dense genotypes.
 // For each weight and bias, it chooses randomly from one of its parents.
@@ -798,9 +775,6 @@ func (c *DenseCrossoverUniform) NumParents() int <span class="cov8" title="1">{
 
 import "math"
 
-// Ensure that Selection implements Selection.
-var _ Selection[int] = &amp;EliteSelection[int]{}
-
 type EliteSelection[T any] struct {
         lastBest *Agent[T]
 }
@@ -826,8 +800,6 @@ func (s *EliteSelection[T]) Select() *Agent[T] <span class="cov8" title="1">{
 </pre>
 		
 		<pre class="file" id="file9" style="display: none">package goevo
-
-var _ Population[int] = &amp;HillClimberPopulation[int]{}
 
 type HillClimberPopulation[T any] struct {
         A            *Agent[T]
@@ -874,9 +846,6 @@ import (
 
         "github.com/goccy/go-graphviz"
 )
-
-var _ Cloneable = &amp;NeatGenotype{}
-var _ Buildable = &amp;NeatGenotype{}
 
 // NeatNeuronID is the unique identifier for a neuron in a NEATGenotype
 type NeatNeuronID int
@@ -1119,7 +1088,7 @@ func (g *NeatGenotype) Validate() error <span class="cov8" title="1">{
 // It will return false if there are no forward synapses to add to.
 // The new neuron will have a random activation function from the given list of activations.
 func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activation) bool <span class="cov8" title="1">{
-        if len(g.forwardSynapses) == 0 </span><span class="cov8" title="1">{
+        if len(g.forwardSynapses) == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
 
@@ -1180,7 +1149,7 @@ func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activati
         }
         <span class="cov8" title="1">if no &lt; startPosition </span><span class="cov8" title="1">{
                 no = startPosition
-        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov8" title="1">{
                 no = endPosition
         }</span>
 
@@ -1305,8 +1274,6 @@ func (g *NeatGenotype) MutateRandomActivation(activations ...Activation) bool <s
         return true</span>
 }
 
-var _ Mutation[*NeatGenotype] = &amp;NeatMutationStd{}
-
 // NeatMutationStd is a reproduction strategy that uses a standard deviation for the number of mutations in each category.
 // The standard deviation is not scaled by the size of the network, meaning that larger networks will tend to have more mutations than smaller networks.
 type NeatMutationStd struct {
@@ -1363,11 +1330,7 @@ func (r *NeatMutationStd) Mutate(g *NeatGenotype) <span class="cov8" title="1">{
 
 type NeatCrossoverSimple struct{}
 
-var _ Crossover[*NeatGenotype] = &amp;NeatCrossoverSimple{}
-
 type NeatCrossoverAsexual struct{}
-
-var _ Crossover[*NeatGenotype] = &amp;NeatCrossoverAsexual{}
 
 // Crossover implements CrossoverStrategy.
 func (s *NeatCrossoverSimple) Crossover(gs []*NeatGenotype) *NeatGenotype <span class="cov8" title="1">{
@@ -1421,8 +1384,6 @@ type phenotypeConnection struct {
         toIdx int
         w     float64
 }
-
-var _ Forwarder = &amp;NeatPhenotype{}
 
 // NeatPhenotype is a phenotype for a NEAT genotype.
 // It conceptually represents a neural network, built according to the instructions in the NEATGenotype (DNA).
@@ -1667,8 +1628,6 @@ func (g *NeatGenotype) RenderImage(width, height float64) image.Image <span clas
 		
 		<pre class="file" id="file11" style="display: none">package goevo
 
-var _ Population[int] = &amp;SimplePopulation[int]{}
-
 // SimplePopulation has a single species, and generates the entire next generation by selcting and breeding from the previous one.
 type SimplePopulation[T any] struct {
         Agents       []*Agent[T]
@@ -1713,8 +1672,6 @@ import (
         "math"
         "math/rand"
 )
-
-var _ Population[int] = &amp;SpeciatedPopulation[int]{}
 
 // SpeciatedPopulation is a speciated population of agents.
 // Each species has the same number of agents, and there are always the same number of species.
@@ -1864,9 +1821,6 @@ import (
         "math/rand"
 )
 
-// Ensure that TournamentABC implements ABC.
-var _ Selection[int] = &amp;TournamentSelection[int]{}
-
 // TournamentSelection is a TournamentSelection strategy that selects the best agent from a random tournament of agents.
 // It implements [TournamentSelection].
 type TournamentSelection[T any] struct {
@@ -1903,9 +1857,6 @@ func (t *TournamentSelection[T]) Select() *Agent[T] <span class="cov8" title="1"
 </pre>
 		
 		<pre class="file" id="file14" style="display: none">package goevo
-
-// Implementations
-var _ Reproduction[int] = &amp;TwoPhaseReproduction[int]{}
 
 // TwoPhaseReproduction is a [Reproduction] that first performs a [Crossover]
 // and then a [Mutation] on the resulting child.
