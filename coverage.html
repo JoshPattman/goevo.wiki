@@ -55,35 +55,39 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/JoshPattman/goevo/activation.go (94.5%)</option>
+				<option value="file0">github.com/JoshPattman/goevo/activation.go (90.0%)</option>
 				
 				<option value="file1">github.com/JoshPattman/goevo/agent.go (100.0%)</option>
 				
 				<option value="file2">github.com/JoshPattman/goevo/counter.go (100.0%)</option>
 				
-				<option value="file3">github.com/JoshPattman/goevo/i_clone.go (100.0%)</option>
+				<option value="file3">github.com/JoshPattman/goevo/generators.go (100.0%)</option>
 				
-				<option value="file4">github.com/JoshPattman/goevo/i_selection.go (50.0%)</option>
+				<option value="file4">github.com/JoshPattman/goevo/i_clone.go (100.0%)</option>
 				
-				<option value="file5">github.com/JoshPattman/goevo/m_array.go (91.8%)</option>
+				<option value="file5">github.com/JoshPattman/goevo/i_selection.go (50.0%)</option>
 				
-				<option value="file6">github.com/JoshPattman/goevo/m_elite.go (90.0%)</option>
+				<option value="file6">github.com/JoshPattman/goevo/m_array.go (91.8%)</option>
 				
-				<option value="file7">github.com/JoshPattman/goevo/m_hillclimber.go (88.9%)</option>
+				<option value="file7">github.com/JoshPattman/goevo/m_dense.go (90.7%)</option>
 				
-				<option value="file8">github.com/JoshPattman/goevo/m_neat.go (83.7%)</option>
+				<option value="file8">github.com/JoshPattman/goevo/m_elite.go (90.0%)</option>
 				
-				<option value="file9">github.com/JoshPattman/goevo/m_simplepop.go (100.0%)</option>
+				<option value="file9">github.com/JoshPattman/goevo/m_hillclimber.go (88.9%)</option>
 				
-				<option value="file10">github.com/JoshPattman/goevo/m_speciatedpop.go (84.6%)</option>
+				<option value="file10">github.com/JoshPattman/goevo/m_neat.go (84.6%)</option>
 				
-				<option value="file11">github.com/JoshPattman/goevo/m_tournament.go (76.9%)</option>
+				<option value="file11">github.com/JoshPattman/goevo/m_simplepop.go (100.0%)</option>
 				
-				<option value="file12">github.com/JoshPattman/goevo/m_twophase.go (85.7%)</option>
+				<option value="file12">github.com/JoshPattman/goevo/m_speciatedpop.go (90.8%)</option>
 				
-				<option value="file13">github.com/JoshPattman/goevo/testing_helpers.go (88.1%)</option>
+				<option value="file13">github.com/JoshPattman/goevo/m_tournament.go (76.9%)</option>
 				
-				<option value="file14">github.com/JoshPattman/goevo/util.go (93.8%)</option>
+				<option value="file14">github.com/JoshPattman/goevo/m_twophase.go (85.7%)</option>
+				
+				<option value="file15">github.com/JoshPattman/goevo/testing_helpers.go (90.7%)</option>
+				
+				<option value="file16">github.com/JoshPattman/goevo/util.go (94.0%)</option>
 				
 				</select>
 			</div>
@@ -103,7 +107,10 @@ import (
         "encoding/json"
         "fmt"
         "math"
+        "slices"
         "strings"
+
+        "gonum.org/v1/gonum/mat"
 )
 
 // Activation is an enum representing the different activation functions that can be used in a neural network.
@@ -121,10 +128,17 @@ const (
         Reln
         Sawtooth
         Abs
+        Softmax
 )
 
-// AllActivations is a list of all possible activations.
-var AllActivations = []Activation{Relu, Linear, Sigmoid, Tanh, Sin, Cos, Binary, Reln, Relum, Sawtooth, Abs}
+// AllSingleActivations is a list of all possible activations that can be applied to a single value,
+// i.e. they can be used in Activate()
+var AllSingleActivations = []Activation{Relu, Linear, Sigmoid, Tanh, Sin, Cos, Binary, Reln, Relum, Sawtooth, Abs}
+
+// AllLayerActivations is a list of all possible activations that can be applied to a vector,
+// i.e. they can be used in ActivateVecor.
+// This is a superset of [AllSingleActivations].
+var AllVectorActivations = append([]Activation{Softmax}, AllSingleActivations...)
 
 // String returns the string representation of the activation.
 func (a Activation) String() string <span class="cov8" title="1">{
@@ -151,11 +165,20 @@ func (a Activation) String() string <span class="cov8" title="1">{
                 return "sawtooth"</span>
         case Abs:<span class="cov8" title="1">
                 return "abs"</span>
+        case Softmax:<span class="cov8" title="1">
+                return "softmax"</span>
         }
         <span class="cov0" title="0">panic("unknown activation")</span>
 }
 
+// CanSingleApply returns if the activation can be applied to a single value,
+// i.e. with [Activate]
+func (a Activation) CanSingleApply() bool <span class="cov0" title="0">{
+        return slices.Contains(AllSingleActivations, a)
+}</span>
+
 // Activate applies the activation function to the given value.
+// Not all activation functions (for example softmax) can be applied with this function, you can check with [Activation.CanSingleApply]
 func Activate(x float64, a Activation) float64 <span class="cov8" title="1">{
         switch a </span>{
         case Relu:<span class="cov8" title="1">
@@ -199,8 +222,35 @@ func Activate(x float64, a Activation) float64 <span class="cov8" title="1">{
                 <span class="cov8" title="1">return x - xr</span>
         case Abs:<span class="cov8" title="1">
                 return math.Abs(x)</span>
+        case Softmax:<span class="cov0" title="0">
+                panic(fmt.Sprintf("the activation '%s' is not supported for activating a single node", a))</span>
         }
         <span class="cov0" title="0">panic("unknown activation")</span>
+}
+
+// ActivateVector applies the given activation function into the vector.
+// For most activation functions, this falls back to element-wise [Activate].
+func ActivateVector(x *mat.VecDense, a Activation) <span class="cov8" title="1">{
+        switch a </span>{
+        case Softmax:<span class="cov8" title="1">
+                total := 0.0
+                for i := range x.Len() </span><span class="cov8" title="1">{
+                        total += math.Exp(x.AtVec(i))
+                }</span>
+                <span class="cov8" title="1">if total == 0 </span><span class="cov0" title="0">{
+                        for i := range x.Len() </span><span class="cov0" title="0">{
+                                x.SetVec(i, 0)
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        for i := range x.Len() </span><span class="cov8" title="1">{
+                                x.SetVec(i, math.Exp(x.AtVec(i))/total)
+                        }</span>
+                }
+        default:<span class="cov8" title="1">
+                for i := range x.Len() </span><span class="cov8" title="1">{
+                        x.SetVec(i, Activate(x.AtVec(i), a))
+                }</span>
+        }
 }
 
 // Implementations
@@ -234,6 +284,8 @@ func (a *Activation) UnmarshalJSON(bs []byte) error <span class="cov8" title="1"
                 *a = Sawtooth</span>
         case Abs.String():<span class="cov8" title="1">
                 *a = Abs</span>
+        case Softmax.String():<span class="cov8" title="1">
+                *a = Softmax</span>
         default:<span class="cov0" title="0">
                 return fmt.Errorf("invalid activation: '%s'", s)</span>
         }
@@ -285,6 +337,29 @@ func (c *Counter) Next() int <span class="cov8" title="1">{
 		
 		<pre class="file" id="file3" style="display: none">package goevo
 
+import "math/rand/v2"
+
+type Generator[T any] interface {
+        Next() T
+}
+
+var _ Generator[float64] = &amp;NormalGenerator[float64]{}
+
+// NormalGenerator generates numbers in a normal distribution then casts them to the type.
+type NormalGenerator[T floatType] struct {
+        Mean float64
+        Std  float64
+}
+
+// Next implements Generator.
+func (s *NormalGenerator[T]) Next() T <span class="cov8" title="1">{
+        v := rand.NormFloat64()*s.Std + s.Mean
+        return T(v)
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package goevo
+
 // Cloneable is an interface that must be implemented by any object that wants to be cloned.
 // The clone method must return a new object that is a deep copy of the original object.
 // This new method is typed as any. To clone while including the type, use [Clone], which is generic so will perform the cast.
@@ -299,7 +374,7 @@ func Clone[T Cloneable](obj T) T <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package goevo
+		<pre class="file" id="file5" style="display: none">package goevo
 
 // Selection is a strategy for selecting an [Agent] from a slice.
 // It acts on agents of type T.
@@ -330,7 +405,7 @@ func SelectNGenotypes[T any](selection Selection[T], n int) []T <span class="cov
 }
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package goevo
+		<pre class="file" id="file6" style="display: none">package goevo
 
 import (
         "sort"
@@ -338,7 +413,7 @@ import (
         "math/rand/v2"
 )
 
-var _ Cloneable = ArrayGenotype[int]{}
+var _ Cloneable = &amp;ArrayGenotype[int]{}
 
 // ArrayGenotype is a genotype that is a slice of values.
 type ArrayGenotype[T any] struct {
@@ -525,7 +600,201 @@ func (s *ArrayMutationRandomRune) Mutate(gt *ArrayGenotype[rune]) <span class="c
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package goevo
+		<pre class="file" id="file7" style="display: none">package goevo
+
+import "gonum.org/v1/gonum/mat"
+
+var _ Cloneable = &amp;DenseGenotype{}
+var _ Forwarder = &amp;DenseGenotype{}
+
+// DenseGenotype is a type of genotype/phenotype that is a dense feed-forward neural network.
+type DenseGenotype struct {
+        weights          []*mat.Dense
+        biases           []*mat.VecDense
+        buffers          []*mat.VecDense
+        inputActivation  Activation
+        hiddenActivation Activation
+        outputActivation Activation
+}
+
+// NewDenseGenotype creates a new dense genotype of a shape with activations,
+// pulling weights from the generator
+func NewDenseGenotype(shape []int, input, hidden, output Activation, weights, biases Generator[float64]) *DenseGenotype <span class="cov8" title="1">{
+        if len(shape) &lt; 2 </span><span class="cov0" title="0">{
+                panic("cannot have fewer than two layers")</span>
+        }
+        <span class="cov8" title="1">numWeights := len(shape) - 1
+        g := &amp;DenseGenotype{
+                weights:          make([]*mat.Dense, numWeights),
+                biases:           make([]*mat.VecDense, numWeights+1),
+                buffers:          make([]*mat.VecDense, numWeights+1),
+                inputActivation:  input,
+                hiddenActivation: hidden,
+                outputActivation: output,
+        }
+        for wi := range numWeights </span><span class="cov8" title="1">{
+                r, c := shape[wi+1], shape[wi]
+                data := make([]float64, r*c)
+                for i := range data </span><span class="cov8" title="1">{
+                        data[i] = weights.Next()
+                }</span>
+                <span class="cov8" title="1">g.weights[wi] = mat.NewDense(r, c, data)</span>
+        }
+        <span class="cov8" title="1">for bi := range numWeights + 1 </span><span class="cov8" title="1">{
+                r := shape[bi]
+                data := make([]float64, r)
+                for i := range data </span><span class="cov8" title="1">{
+                        data[i] = biases.Next()
+                }</span>
+                <span class="cov8" title="1">g.biases[bi] = mat.NewVecDense(r, data)
+                g.buffers[bi] = mat.NewVecDense(r, nil)</span>
+        }
+        <span class="cov8" title="1">return g</span>
+}
+
+// Forward implements Forwarder.
+func (d *DenseGenotype) Forward(input []float64) []float64 <span class="cov8" title="1">{
+        if len(input) != d.buffers[0].Len() </span><span class="cov0" title="0">{
+                panic("incorrect input length")</span>
+        }
+        // Copy input in
+        <span class="cov8" title="1">copy(d.buffers[0].RawVector().Data, input)
+        // Perform forward pass
+        for bi := range len(d.buffers) </span><span class="cov8" title="1">{
+                // Add bias
+                d.buffers[bi].AddVec(d.buffers[bi], d.biases[bi])
+                // Activate
+                var ac Activation
+                if bi == 0 </span><span class="cov8" title="1">{
+                        ac = d.inputActivation
+                }</span> else<span class="cov8" title="1"> if bi == len(d.buffers)-1 </span><span class="cov8" title="1">{
+                        ac = d.outputActivation
+                }</span> else<span class="cov8" title="1"> {
+                        ac = d.hiddenActivation
+                }</span>
+                <span class="cov8" title="1">ActivateVector(d.buffers[bi], ac)
+                // Multiply by weights if not last
+                if bi &lt; len(d.buffers)-1 </span><span class="cov8" title="1">{
+                        d.buffers[bi+1].MulVec(d.weights[bi], d.buffers[bi])
+                }</span>
+        }
+        // Copy result out
+        <span class="cov8" title="1">lastBuf := d.buffers[len(d.buffers)-1]
+        result := make([]float64, lastBuf.Len())
+        copy(result, lastBuf.RawVector().Data)
+        return result</span>
+}
+
+// Clone implements Cloneable.
+func (d *DenseGenotype) Clone() any <span class="cov8" title="1">{
+        gn := &amp;DenseGenotype{
+                weights:          make([]*mat.Dense, len(d.weights)),
+                biases:           make([]*mat.VecDense, len(d.biases)),
+                buffers:          make([]*mat.VecDense, len(d.buffers)),
+                inputActivation:  d.inputActivation,
+                hiddenActivation: d.hiddenActivation,
+                outputActivation: d.outputActivation,
+        }
+
+        for bi := range d.buffers </span><span class="cov8" title="1">{
+                gn.biases[bi] = mat.VecDenseCopyOf(d.biases[bi])
+                gn.buffers[bi] = mat.VecDenseCopyOf(d.buffers[bi])
+        }</span>
+        <span class="cov8" title="1">for wi := range d.weights </span><span class="cov8" title="1">{
+                gn.weights[wi] = mat.DenseCopyOf(d.weights[wi])
+        }</span>
+        <span class="cov8" title="1">return gn</span>
+}
+
+var _ Mutation[*DenseGenotype] = &amp;DenseMutationStd{}
+
+// DenseMutationStd is a type of mutation for dense genotypes.
+// For each weight and bias, with a certain chance, it mutates the value within a normal distribution.
+// It then caps all values at the maximum value.
+type DenseMutationStd struct {
+        // The standard deviation to mutate the weights by.
+        WeightStd float64
+        // The standard deviation to mutate the biases by.
+        BiasStd float64
+        // The maximum (or -minimum) value that the weights can be.
+        // Set to Inf for no limit.
+        WeightMax float64
+        // The maximum (or -minimum) value that the biases can be.
+        // Set to Inf for no limit.
+        BiasMax float64
+        // The chance (between 0 and 1) that each weight will be mutated.
+        WeightChance float64
+        // The chance (between 0 and 1) that each bias will be mutated.
+        BiasChance float64
+}
+
+// Mutate implements Mutation.
+func (m *DenseMutationStd) Mutate(g *DenseGenotype) <span class="cov8" title="1">{
+        for _, w := range g.weights </span><span class="cov8" title="1">{
+                mutateMatrix(w, m.WeightChance, m.WeightMax, m.WeightStd)
+        }</span>
+        <span class="cov8" title="1">for _, b := range g.biases </span><span class="cov8" title="1">{
+                mutateMatrix(&amp;mutVecWrapper{b}, m.BiasChance, m.BiasMax, m.BiasStd)
+        }</span>
+}
+
+var _ Crossover[*DenseGenotype] = &amp;DenseCrossoverUniform{}
+
+// DenseCrossoverUniform is a type of crossover for dense genotypes.
+// For each weight and bias, it chooses randomly from one of its parents.
+// The number of parents is a parameter.
+type DenseCrossoverUniform struct {
+        Parents int
+}
+
+// Crossover implements Crossover.
+func (c *DenseCrossoverUniform) Crossover(parents []*DenseGenotype) *DenseGenotype <span class="cov8" title="1">{
+        if len(parents) != c.Parents </span><span class="cov0" title="0">{
+                panic("incorrect number of parents")</span>
+        }
+        <span class="cov8" title="1">if c.Parents &lt;= 0 </span><span class="cov0" title="0">{
+                panic("must have at least one parent")</span>
+        }
+        <span class="cov8" title="1">g := Clone(parents[0])
+        for _, p := range parents </span><span class="cov8" title="1">{
+                if len(p.weights) != len(g.weights) </span><span class="cov0" title="0">{
+                        panic("inconsistent parent num layers")</span>
+                }
+        }
+        <span class="cov8" title="1">for wi, w := range g.weights </span><span class="cov8" title="1">{
+                wr, wc := w.Dims()
+                pws := make([]mutMat, len(parents))
+                for pi, p := range parents </span><span class="cov8" title="1">{
+                        pr, pc := p.weights[wi].Dims()
+                        if wr != pr || wc != pc </span><span class="cov0" title="0">{
+                                panic("incorrect weight sizes")</span>
+                        }
+                        <span class="cov8" title="1">pws[pi] = p.weights[wi]</span>
+                }
+                <span class="cov8" title="1">randomChoiceMatrix(w, pws)</span>
+        }
+        <span class="cov8" title="1">for bi, b := range g.biases </span><span class="cov8" title="1">{
+                br := b.Len()
+                pbs := make([]mutMat, len(parents))
+                for pi, p := range parents </span><span class="cov8" title="1">{
+                        pr := p.biases[bi].Len()
+                        if br != pr </span><span class="cov0" title="0">{
+                                panic("incorrect bias sizes")</span>
+                        }
+                        <span class="cov8" title="1">pbs[pi] = &amp;mutVecWrapper{p.biases[bi]}</span>
+                }
+                <span class="cov8" title="1">randomChoiceMatrix(&amp;mutVecWrapper{b}, pbs)</span>
+        }
+        <span class="cov8" title="1">return g</span>
+}
+
+// NumParents implements Crossover.
+func (c *DenseCrossoverUniform) NumParents() int <span class="cov8" title="1">{
+        return c.Parents
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package goevo
 
 import "math"
 
@@ -556,7 +825,7 @@ func (s *EliteSelection[T]) Select() *Agent[T] <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package goevo
+		<pre class="file" id="file9" style="display: none">package goevo
 
 var _ Population[int] = &amp;HillClimberPopulation[int]{}
 
@@ -592,7 +861,7 @@ func (p *HillClimberPopulation[T]) All() []*Agent[T] <span class="cov8" title="1
 }</span>
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package goevo
+		<pre class="file" id="file10" style="display: none">package goevo
 
 import (
         "encoding/json"
@@ -850,7 +1119,7 @@ func (g *NeatGenotype) Validate() error <span class="cov8" title="1">{
 // It will return false if there are no forward synapses to add to.
 // The new neuron will have a random activation function from the given list of activations.
 func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activation) bool <span class="cov8" title="1">{
-        if len(g.forwardSynapses) == 0 </span><span class="cov0" title="0">{
+        if len(g.forwardSynapses) == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
 
@@ -911,7 +1180,7 @@ func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activati
         }
         <span class="cov8" title="1">if no &lt; startPosition </span><span class="cov8" title="1">{
                 no = startPosition
-        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov0" title="0">{
                 no = endPosition
         }</span>
 
@@ -1000,7 +1269,7 @@ func (g *NeatGenotype) RemoveRandomSynapse() bool <span class="cov8" title="1">{
                 idx := slices.Index(g.backwardSynapses, sid)
                 g.backwardSynapses[idx] = g.backwardSynapses[len(g.backwardSynapses)-1]
                 g.backwardSynapses = g.backwardSynapses[:len(g.backwardSynapses)-1]
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 idx := slices.Index(g.selfSynapses, sid)
                 g.selfSynapses[idx] = g.selfSynapses[len(g.selfSynapses)-1]
                 g.selfSynapses = g.selfSynapses[:len(g.selfSynapses)-1]
@@ -1396,7 +1665,7 @@ func (g *NeatGenotype) RenderImage(width, height float64) image.Image <span clas
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package goevo
+		<pre class="file" id="file11" style="display: none">package goevo
 
 var _ Population[int] = &amp;SimplePopulation[int]{}
 
@@ -1437,7 +1706,7 @@ func (p *SimplePopulation[T]) All() []*Agent[T] <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package goevo
+		<pre class="file" id="file12" style="display: none">package goevo
 
 import (
         "fmt"
@@ -1518,12 +1787,12 @@ func (p *SpeciatedPopulation[T]) NextGeneration() Population[T] <span class="cov
         toReproduce := make([]speciesToReproduce, 0, numSpecies)
         deleteWorst := rand.Float64() &lt; p.RemoveWorstSpeciesChance
         for id := range p.Species </span><span class="cov8" title="1">{
-                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov0" title="0">{
+                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">toReproduce = append(toReproduce, speciesToReproduce{id, id})</span>
         }
-        <span class="cov8" title="1">if deleteWorst </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if deleteWorst </span><span class="cov8" title="1">{
                 // pick and index of the species we already know are going to reproduce
                 fromIndex := rand.Intn(len(toReproduce))
                 // give that species a new id in the next generation
@@ -1589,7 +1858,7 @@ func (p *SpeciatedPopulation[T]) All() []*Agent[T] <span class="cov8" title="1">
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">package goevo
+		<pre class="file" id="file13" style="display: none">package goevo
 
 import (
         "math/rand"
@@ -1633,7 +1902,7 @@ func (t *TournamentSelection[T]) Select() *Agent[T] <span class="cov8" title="1"
 }
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package goevo
+		<pre class="file" id="file14" style="display: none">package goevo
 
 // Implementations
 var _ Reproduction[int] = &amp;TwoPhaseReproduction[int]{}
@@ -1669,9 +1938,10 @@ func (r *TwoPhaseReproduction[T]) NumParents() int <span class="cov8" title="1">
 }</span>
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package goevo
+		<pre class="file" id="file15" style="display: none">package goevo
 
 import (
+        "fmt"
         "math"
         "testing"
 )
@@ -1714,7 +1984,7 @@ func testWithDataset[T any](t *testing.T, X, Y [][]float64, pop Population[T], b
                         switch t := any(t).(type) </span>{
                         case Buildable:<span class="cov8" title="1">
                                 return t.Build()</span>
-                        case Forwarder:<span class="cov0" title="0">
+                        case Forwarder:<span class="cov8" title="1">
                                 return t</span>
                         default:<span class="cov0" title="0">
                                 panic("unknown type: cannot build or forward, so you need to supply a build function")</span>
@@ -1766,6 +2036,7 @@ func testWithFitnessFunc[T any](t *testing.T, fitness func(T) float64, pop Popul
                         t.Fatalf("final genotype was not valid: %v\nGenotype:\n%v", err, maxGt)
                 }</span>
         }
+        <span class="cov8" title="1">fmt.Println("max fitness", maxFitness)</span>
 }
 
 func assertEq[T comparable](t *testing.T, a T, b T, name string) <span class="cov8" title="1">{
@@ -1775,13 +2046,15 @@ func assertEq[T comparable](t *testing.T, a T, b T, name string) <span class="co
 }
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package goevo
+		<pre class="file" id="file16" style="display: none">package goevo
 
 import (
         "fmt"
         "math"
         "math/rand"
         "strings"
+
+        "gonum.org/v1/gonum/mat"
 )
 
 type floatType interface {
@@ -1830,6 +2103,49 @@ func clamp(x, min, max float64) float64 <span class="cov8" title="1">{
                 return max
         }</span>
         <span class="cov8" title="1">return x</span>
+}
+
+type mutMat interface {
+        mat.Matrix
+        Set(r, c int, v float64)
+}
+
+type mutVecWrapper struct {
+        *mat.VecDense
+}
+
+func (m *mutVecWrapper) Set(r, c int, v float64) <span class="cov8" title="1">{
+        if c != 0 </span><span class="cov0" title="0">{
+                panic("cannot set vector at anything other than column 0")</span>
+        }
+        <span class="cov8" title="1">m.SetVec(r, v)</span>
+}
+
+func mutateMatrix(m mutMat, chance, maxVal, std float64) <span class="cov8" title="1">{
+        rs, cs := m.Dims()
+        for ri := range rs </span><span class="cov8" title="1">{
+                for ci := range cs </span><span class="cov8" title="1">{
+                        if rand.Float64() &gt; chance </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">v := m.At(ri, ci)
+                        v += rand.NormFloat64() * std
+                        v = math.Min(v, maxVal)
+                        v = math.Max(v, -maxVal)
+                        m.Set(ri, ci, v)</span>
+                }
+        }
+}
+
+// make sure to check the shapes first!!
+func randomChoiceMatrix(into mutMat, ms []mutMat) <span class="cov8" title="1">{
+        rs, cs := into.Dims()
+        for ri := range rs </span><span class="cov8" title="1">{
+                for ci := range cs </span><span class="cov8" title="1">{
+                        idx := rand.Intn(len(ms))
+                        into.Set(ri, ci, ms[idx].At(ri, ci))
+                }</span>
+        }
 }
 
 // Utility struct to build up a simple graphviz graph one statement at a time
