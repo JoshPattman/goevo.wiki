@@ -1088,7 +1088,7 @@ func (g *NeatGenotype) Validate() error <span class="cov8" title="1">{
 // It will return false if there are no forward synapses to add to.
 // The new neuron will have a random activation function from the given list of activations.
 func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activation) bool <span class="cov8" title="1">{
-        if len(g.forwardSynapses) == 0 </span><span class="cov0" title="0">{
+        if len(g.forwardSynapses) == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
 
@@ -1149,7 +1149,7 @@ func (g *NeatGenotype) AddRandomNeuron(counter *Counter, activations ...Activati
         }
         <span class="cov8" title="1">if no &lt; startPosition </span><span class="cov8" title="1">{
                 no = startPosition
-        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if no &gt; endPosition </span><span class="cov0" title="0">{
                 no = endPosition
         }</span>
 
