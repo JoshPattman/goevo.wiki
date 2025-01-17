@@ -3,4 +3,4 @@ Welcome to the GoEvo wiki! If you are looking for an overview of GoEvo, try read
 ## Useful Links
 - [README](../../blob/main/README.md) - A summary of what this package is all about
 - [[Structure]] - A breakdown of how the package is structured
-- [[Examples]] - Some examples to teach you about the package in a hands-on way
+- [[Tutorials]] - Some tutorials to teach you about the package in a hands-on way
