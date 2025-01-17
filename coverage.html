@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/JoshPattman/goevo/implementations.go (0.0%)</option>
 				
-				<option value="file8">github.com/JoshPattman/goevo/m_array.go (81.7%)</option>
+				<option value="file8">github.com/JoshPattman/goevo/m_array.go (67.6%)</option>
 				
 				<option value="file9">github.com/JoshPattman/goevo/m_dense.go (88.3%)</option>
 				
@@ -79,11 +79,11 @@
 				
 				<option value="file11">github.com/JoshPattman/goevo/m_hillclimber.go (71.4%)</option>
 				
-				<option value="file12">github.com/JoshPattman/goevo/m_neat.go (83.5%)</option>
+				<option value="file12">github.com/JoshPattman/goevo/m_neat.go (84.3%)</option>
 				
 				<option value="file13">github.com/JoshPattman/goevo/m_simplepop.go (80.0%)</option>
 				
-				<option value="file14">github.com/JoshPattman/goevo/m_speciatedpop.go (78.4%)</option>
+				<option value="file14">github.com/JoshPattman/goevo/m_speciatedpop.go (83.0%)</option>
 				
 				<option value="file15">github.com/JoshPattman/goevo/m_tournament.go (78.6%)</option>
 				
@@ -569,27 +569,27 @@ func NewArrayCrossoverUniform[T any]() Crossover[*ArrayGenotype[T]] <span class=
 }</span>
 
 // Crossover implements CrossoverStrategy.
-func (p *arrayCrossoverUniform[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenotype[T] <span class="cov8" title="1">{
+func (p *arrayCrossoverUniform[T]) Crossover(gs []*ArrayGenotype[T]) *ArrayGenotype[T] <span class="cov0" title="0">{
         if len(gs) != 2 </span><span class="cov0" title="0">{
                 panic("PointCrossoverStrategy requires exactly 2 parents")</span>
         }
-        <span class="cov8" title="1">pa, pb := gs[0], gs[1]
+        <span class="cov0" title="0">pa, pb := gs[0], gs[1]
         if len(pa.values) != len(pb.values) </span><span class="cov0" title="0">{
                 panic("genotypes must have the same length for PointCrossoverStrategy")</span>
         }
-        <span class="cov8" title="1">child := make([]T, len(pa.values))
-        for i := range child </span><span class="cov8" title="1">{
-                if rand.Float64() &lt; 0.5 </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">child := make([]T, len(pa.values))
+        for i := range child </span><span class="cov0" title="0">{
+                if rand.Float64() &lt; 0.5 </span><span class="cov0" title="0">{
                         child[i] = pa.values[i]
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         child[i] = pb.values[i]
                 }</span>
         }
-        <span class="cov8" title="1">return &amp;ArrayGenotype[T]{values: child}</span>
+        <span class="cov0" title="0">return &amp;ArrayGenotype[T]{values: child}</span>
 }
 
 // NumParents implements CrossoverStrategy.
-func (p *arrayCrossoverUniform[T]) NumParents() int <span class="cov8" title="1">{
+func (p *arrayCrossoverUniform[T]) NumParents() int <span class="cov0" title="0">{
         return 2
 }</span>
 
@@ -1416,7 +1416,7 @@ func (g *NeatGenotype) RemoveRandomSynapse() bool <span class="cov8" title="1">{
                 idx := slices.Index(g.backwardSynapses, sid)
                 g.backwardSynapses[idx] = g.backwardSynapses[len(g.backwardSynapses)-1]
                 g.backwardSynapses = g.backwardSynapses[:len(g.backwardSynapses)-1]
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 idx := slices.Index(g.selfSynapses, sid)
                 g.selfSynapses[idx] = g.selfSynapses[len(g.selfSynapses)-1]
                 g.selfSynapses = g.selfSynapses[:len(g.selfSynapses)-1]
@@ -2020,12 +2020,12 @@ func (p *SpeciatedPopulation[T]) NextGeneration() Population[T] <span class="cov
         toReproduce := make([]speciesToReproduce, 0, numSpecies)
         deleteWorst := rand.Float64() &lt; p.removeWorstSpeciesChance
         for id := range p.species </span><span class="cov8" title="1">{
-                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov0" title="0">{
+                if id == worstSpecies &amp;&amp; deleteWorst </span><span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">toReproduce = append(toReproduce, speciesToReproduce{id, id})</span>
         }
-        <span class="cov8" title="1">if deleteWorst </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if deleteWorst </span><span class="cov8" title="1">{
                 // pick and index of the species we already know are going to reproduce
                 fromIndex := rand.Intn(len(toReproduce))
                 // give that species a new id in the next generation
